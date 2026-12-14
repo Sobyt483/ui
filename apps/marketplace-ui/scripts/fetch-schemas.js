@@ -1,8 +1,8 @@
 import { loadSchema } from '@graphql-tools/load';
-import { UrlLoader } from '@graphql-tools/url-loader';
 import { mergeTypeDefs } from '@graphql-tools/merge';
-import { print, printSchema } from 'graphql';
+import { UrlLoader } from '@graphql-tools/url-loader';
 import fs from 'fs';
+import { print, printSchema } from 'graphql';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -18,8 +18,10 @@ if (!token) {
 
 const schemaDir = path.join(__dirname, '..', 'schemas');
 
-const VW_URL = 'https://demo.portal.localhost:8443/gateway/api/clusters/single-marketplace/graphql';
-const WS_URL = 'https://demo.portal.localhost:8443/gateway/api/clusters/root:orgs:demo/graphql';
+const VW_URL =
+  'https://demo.portal.localhost:8443/gateway/api/clusters/single-marketplace/graphql';
+const WS_URL =
+  'https://demo.portal.localhost:8443/gateway/api/clusters/root:orgs:demo/graphql';
 
 async function fetchAndMergeSchemas() {
   try {

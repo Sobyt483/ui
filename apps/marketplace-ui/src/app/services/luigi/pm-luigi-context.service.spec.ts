@@ -8,9 +8,9 @@ import {
   ILuigiContextTypes,
   LuigiContextServiceImpl,
 } from '@luigi-project/client-support-angular';
-import { mock } from 'vitest-mock-extended';
 import { MockProvider } from 'ng-mocks';
 import { ReplaySubject } from 'rxjs';
+import { mock } from 'vitest-mock-extended';
 
 const contextMessage: IContextMessage = {
   contextType: ILuigiContextTypes.UPDATE,

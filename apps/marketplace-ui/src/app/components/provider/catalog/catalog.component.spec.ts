@@ -189,9 +189,7 @@ describe('CoreCatalogComponent', () => {
         selectedItems: [{ id: 'Sandbox', label: 'Sandbox' }],
       } as never);
 
-      expect(component.filteredData.map((item) => item.title)).toEqual([
-        'kro',
-      ]);
+      expect(component.filteredData.map((item) => item.title)).toEqual(['kro']);
     });
 
     it('should show all items when no value is selected', () => {

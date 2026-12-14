@@ -144,7 +144,9 @@ export class ProviderService {
     return provider.spec.image ?? '';
   }
 
-  public getVerification(provider: ProviderMetadata): VerificationInfo | undefined {
+  public getVerification(
+    provider: ProviderMetadata,
+  ): VerificationInfo | undefined {
     return this.parseSpecData(provider.spec.data)?.verification;
   }
 

@@ -1,8 +1,12 @@
-import { TestBed } from '@angular/core/testing';
-import { HttpLink } from 'apollo-angular/http';
 import { ApolloFactory } from './apollo-factory';
+import { TestBed } from '@angular/core/testing';
+import {
+  ApolloLink,
+  Observable as ApolloObservable,
+  gql,
+} from '@apollo/client/core';
+import { HttpLink } from 'apollo-angular/http';
 import { NodeContext } from 'models/index';
-import { ApolloLink, gql, Observable as ApolloObservable } from '@apollo/client/core';
 import { firstValueFrom } from 'rxjs';
 
 const QUERY = gql`
@@ -54,10 +58,7 @@ describe('ApolloFactory', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        ApolloFactory,
-        { provide: HttpLink, useValue: mockHttpLink },
-      ],
+      providers: [ApolloFactory, { provide: HttpLink, useValue: mockHttpLink }],
     });
 
     factory = TestBed.inject(ApolloFactory);
@@ -70,7 +71,9 @@ describe('ApolloFactory', () => {
       );
       const apollo = factory.marketplace(ctx);
 
-      await firstValueFrom(apollo.query({ query: QUERY, fetchPolicy: 'no-cache' }));
+      await firstValueFrom(
+        apollo.query({ query: QUERY, fetchPolicy: 'no-cache' }),
+      );
 
       expect(capturedUri).toBe(
         'https://host/gateway/api/clusters/single-marketplace/graphql',
@@ -86,7 +89,9 @@ describe('ApolloFactory', () => {
       );
       const apollo = factory.marketplace(ctx);
 
-      await firstValueFrom(apollo.query({ query: QUERY, fetchPolicy: 'no-cache' }));
+      await firstValueFrom(
+        apollo.query({ query: QUERY, fetchPolicy: 'no-cache' }),
+      );
 
       expect(capturedUri).toBe(
         'https://demo.portal.localhost:8443/gateway/api/clusters/single-marketplace/graphql',
@@ -104,7 +109,9 @@ describe('ApolloFactory', () => {
       );
       const apollo = factory.workspace(ctx);
 
-      await firstValueFrom(apollo.query({ query: QUERY, fetchPolicy: 'no-cache' }));
+      await firstValueFrom(
+        apollo.query({ query: QUERY, fetchPolicy: 'no-cache' }),
+      );
 
       expect(capturedUri).toBe(
         'https://host/gateway/api/clusters/root:orgs:demo/graphql',
@@ -120,7 +127,9 @@ describe('ApolloFactory', () => {
       );
       const apollo = factory.workspace(ctx);
 
-      await firstValueFrom(apollo.query({ query: QUERY, fetchPolicy: 'no-cache' }));
+      await firstValueFrom(
+        apollo.query({ query: QUERY, fetchPolicy: 'no-cache' }),
+      );
 
       expect(capturedUri).toBe(
         'https://demo.portal.localhost:8443/gateway/api/clusters/root:orgs:demo:test/graphql',

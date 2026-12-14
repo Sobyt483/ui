@@ -13,7 +13,9 @@ describe('luigiContextSelector', () => {
       accountId: 'acc-1',
     } as unknown as NodeContext;
 
-    const result = luigiContextSelector({ luigi: { context: expectedContext } });
+    const result = luigiContextSelector({
+      luigi: { context: expectedContext },
+    });
 
     expect(result).toEqual(expectedContext);
   });

@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { VerificationInfoComponent } from './verification-info.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { VerificationInfo } from 'models/verification-info';
 
 describe('VerificationInfoComponent', () => {

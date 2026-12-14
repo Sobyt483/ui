@@ -7,3 +7,4 @@ pnpm-lock.yaml
 **/.angular/
 **/storybook-static/
 apps/portal/frontend/src/assets/dependencies-versions.json
+apps/marketplace-ui/schemas/schema.graphql

@@ -2,13 +2,13 @@ import { initAction } from './init.action';
 import { luigiContextUpdate } from './luigi-context-update.action';
 import { LuigiContextEffect } from './luigi-context.effect';
 import { TestBed } from '@angular/core/testing';
-import { NodeContext } from 'models/index';
-import { PmLuigiContextService } from 'services/luigi';
 import { ILuigiContextTypes } from '@luigi-project/client-support-angular';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
+import { NodeContext } from 'models/index';
 import { MockProvider } from 'ng-mocks';
-import { Subject, ReplaySubject } from 'rxjs';
+import { ReplaySubject, Subject } from 'rxjs';
+import { PmLuigiContextService } from 'services/luigi';
 
 function createContext(token: string): NodeContext {
   return {
@@ -31,7 +31,10 @@ function createContext(token: string): NodeContext {
 describe('LuigiContextEffect', () => {
   let actions$: ReplaySubject<Action>;
   let effect: LuigiContextEffect;
-  let luigiContextSubject: Subject<{ context: NodeContext; contextType: ILuigiContextTypes }>;
+  let luigiContextSubject: Subject<{
+    context: NodeContext;
+    contextType: ILuigiContextTypes;
+  }>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject<Action>(1);

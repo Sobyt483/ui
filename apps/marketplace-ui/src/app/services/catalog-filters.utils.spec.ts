@@ -4,17 +4,23 @@ import { CatalogDataItem } from 'models/index';
 describe('CatalogFiltersUtils', () => {
   describe('getByPath', () => {
     it('should return undefined when the root object is undefined', () => {
-      expect(CatalogFiltersUtils.getByPath(undefined, 'spec.data.category')).toBeUndefined();
+      expect(
+        CatalogFiltersUtils.getByPath(undefined, 'spec.data.category'),
+      ).toBeUndefined();
     });
 
     it('should resolve a plain nested path', () => {
       const obj = { spec: { category: 'Sandbox' } };
-      expect(CatalogFiltersUtils.getByPath(obj, 'spec.category')).toBe('Sandbox');
+      expect(CatalogFiltersUtils.getByPath(obj, 'spec.category')).toBe(
+        'Sandbox',
+      );
     });
 
     it('should parse a JSON string encountered along the path', () => {
       const obj = {
-        spec: { data: JSON.stringify({ category: 'Sandbox', provider: 'ACME' }) },
+        spec: {
+          data: JSON.stringify({ category: 'Sandbox', provider: 'ACME' }),
+        },
       };
       expect(CatalogFiltersUtils.getByPath(obj, 'spec.data.category')).toBe(
         'Sandbox',
@@ -33,25 +39,43 @@ describe('CatalogFiltersUtils', () => {
 
     it('should return undefined for a missing intermediate segment', () => {
       const obj = { spec: {} };
-      expect(CatalogFiltersUtils.getByPath(obj, 'spec.data.category')).toBeUndefined();
+      expect(
+        CatalogFiltersUtils.getByPath(obj, 'spec.data.category'),
+      ).toBeUndefined();
     });
 
     it('should return undefined when a JSON string segment fails to parse', () => {
       const obj = { spec: { data: 'not json' } };
-      expect(CatalogFiltersUtils.getByPath(obj, 'spec.data.category')).toBeUndefined();
+      expect(
+        CatalogFiltersUtils.getByPath(obj, 'spec.data.category'),
+      ).toBeUndefined();
     });
   });
 
   describe('getFilterOptions', () => {
     it('should return an empty list when there is no data', () => {
-      expect(CatalogFiltersUtils.getFilterOptions([], 'spec.data.category')).toEqual([]);
+      expect(
+        CatalogFiltersUtils.getFilterOptions([], 'spec.data.category'),
+      ).toEqual([]);
     });
 
     it('should derive unique, sorted options from the resolved path', () => {
       const data: CatalogDataItem[] = [
-        { providerMetadata: { spec: { displayName: 'a', tags: [], data: { category: 'Sandbox' } } } },
-        { providerMetadata: { spec: { displayName: 'b', tags: [], data: { category: 'Tooling' } } } },
-        { providerMetadata: { spec: { displayName: 'c', tags: [], data: { category: 'Sandbox' } } } },
+        {
+          providerMetadata: {
+            spec: { displayName: 'a', tags: [], data: { category: 'Sandbox' } },
+          },
+        },
+        {
+          providerMetadata: {
+            spec: { displayName: 'b', tags: [], data: { category: 'Tooling' } },
+          },
+        },
+        {
+          providerMetadata: {
+            spec: { displayName: 'c', tags: [], data: { category: 'Sandbox' } },
+          },
+        },
         { providerMetadata: { spec: { displayName: 'd', tags: [] } } },
       ];
 

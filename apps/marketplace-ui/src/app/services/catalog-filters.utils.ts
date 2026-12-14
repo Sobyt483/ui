@@ -16,7 +16,9 @@ export class CatalogFiltersUtils {
     providerMetadataPath: string,
   ): Filter[] => {
     const values = data
-      .map((item) => this.getByPath(item.providerMetadata, providerMetadataPath))
+      .map((item) =>
+        this.getByPath(item.providerMetadata, providerMetadataPath),
+      )
       .filter((value): value is string => typeof value === 'string' && !!value);
 
     return Array.from(new Set(values))

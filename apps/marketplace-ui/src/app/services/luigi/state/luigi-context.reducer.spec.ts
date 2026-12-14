@@ -23,13 +23,25 @@ describe('luigiContextReducer', () => {
   });
 
   it('should replace previous context with new context', () => {
-    const firstContext = { token: 'token-1', userId: 'user-1' } as unknown as NodeContext;
-    const secondContext = { token: 'token-2', userId: 'user-2' } as unknown as NodeContext;
+    const firstContext = {
+      token: 'token-1',
+      userId: 'user-1',
+    } as unknown as NodeContext;
+    const secondContext = {
+      token: 'token-2',
+      userId: 'user-2',
+    } as unknown as NodeContext;
 
-    let state = luigiContextReducer(undefined, luigiContextUpdate({ luigiContext: firstContext }));
+    let state = luigiContextReducer(
+      undefined,
+      luigiContextUpdate({ luigiContext: firstContext }),
+    );
     expect(state).toEqual(firstContext);
 
-    state = luigiContextReducer(state, luigiContextUpdate({ luigiContext: secondContext }));
+    state = luigiContextReducer(
+      state,
+      luigiContextUpdate({ luigiContext: secondContext }),
+    );
     expect(state).toEqual(secondContext);
   });
 });

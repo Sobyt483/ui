@@ -2,12 +2,14 @@ import { prettifyErrorMessage, triggerMatomoEvent } from './helpers';
 
 describe('prettifyErrorMessage', () => {
   it('should strip the admission webhook prefix and return just the error message', () => {
-    const error = 'admission webhook "vjenx.kb.io" denied the request: some error message';
+    const error =
+      'admission webhook "vjenx.kb.io" denied the request: some error message';
     expect(prettifyErrorMessage(error)).toBe('some error message');
   });
 
   it('should work with different webhook names', () => {
-    const error = 'admission webhook "jira.kb.io" denied the request: another error';
+    const error =
+      'admission webhook "jira.kb.io" denied the request: another error';
     expect(prettifyErrorMessage(error)).toBe('another error');
   });
 
@@ -56,7 +58,9 @@ describe('triggerMatomoEvent', () => {
   it('should not throw when window._mtm is undefined', () => {
     (window as any)._mtm = undefined;
 
-    expect(() => triggerMatomoEvent('TestEvent', { key: 'value' })).not.toThrow();
+    expect(() =>
+      triggerMatomoEvent('TestEvent', { key: 'value' }),
+    ).not.toThrow();
   });
 
   afterEach(() => {

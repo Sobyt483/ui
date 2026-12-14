@@ -2,7 +2,11 @@ import { retrievedProviders } from './providers.actions';
 import { initialState, providersReducer } from './providers.reducer';
 import { MarketplaceEntry } from 'models/provider-metadata';
 
-const buildEntry = (name: string, displayName: string, apiBindingName?: string): MarketplaceEntry => ({
+const buildEntry = (
+  name: string,
+  displayName: string,
+  apiBindingName?: string,
+): MarketplaceEntry => ({
   metadata: { name },
   spec: {
     apiBindingName,
@@ -33,7 +37,10 @@ describe('providersReducer', () => {
       buildEntry('provider-b', 'B Provider'),
     ];
 
-    const state = providersReducer(initialState, retrievedProviders({ providers }));
+    const state = providersReducer(
+      initialState,
+      retrievedProviders({ providers }),
+    );
 
     expect(state.map((p) => p.spec.providerMetadata.spec.displayName)).toEqual([
       'A Provider',
@@ -49,7 +56,10 @@ describe('providersReducer', () => {
       buildEntry('provider-c', 'Gamma'),
     ];
 
-    const state = providersReducer(initialState, retrievedProviders({ providers }));
+    const state = providersReducer(
+      initialState,
+      retrievedProviders({ providers }),
+    );
 
     expect(state.map((p) => p.spec.providerMetadata.spec.displayName)).toEqual([
       'Alpha',
@@ -59,19 +69,31 @@ describe('providersReducer', () => {
   });
 
   it('should replace state with new sorted providers on each retrievedProviders action', () => {
-    const firstProviders = [buildEntry('prov-b', 'B'), buildEntry('prov-a', 'A')];
-    let state = providersReducer(initialState, retrievedProviders({ providers: firstProviders }));
+    const firstProviders = [
+      buildEntry('prov-b', 'B'),
+      buildEntry('prov-a', 'A'),
+    ];
+    let state = providersReducer(
+      initialState,
+      retrievedProviders({ providers: firstProviders }),
+    );
     expect(state).toHaveLength(2);
     expect(state[0].metadata.name).toBe('prov-a');
 
     const secondProviders = [buildEntry('only-one', 'Only One')];
-    state = providersReducer(state, retrievedProviders({ providers: secondProviders }));
+    state = providersReducer(
+      state,
+      retrievedProviders({ providers: secondProviders }),
+    );
     expect(state).toHaveLength(1);
     expect(state[0].metadata.name).toBe('only-one');
   });
 
   it('should return empty array when providers is empty', () => {
-    const state = providersReducer(initialState, retrievedProviders({ providers: [] }));
+    const state = providersReducer(
+      initialState,
+      retrievedProviders({ providers: [] }),
+    );
     expect(state).toEqual([]);
   });
 });

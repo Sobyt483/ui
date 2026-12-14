@@ -5,21 +5,11 @@
     "outDir": "./dist/out-tsc",
     "isolatedModules": true,
     "paths": {
-      "components/*": [
-        "./src/app/components/*"
-      ],
-      "services/*": [
-        "./src/app/services/*"
-      ],
-      "models/*": [
-        "./src/app/models/*"
-      ],
-      "utils/*": [
-        "./src/app/utils/*"
-      ],
-      "state/*": [
-        "./src/app/state/*"
-      ]
+      "components/*": ["./src/app/components/*"],
+      "services/*": ["./src/app/services/*"],
+      "models/*": ["./src/app/models/*"],
+      "utils/*": ["./src/app/utils/*"],
+      "state/*": ["./src/app/state/*"]
     }
   },
   "angularCompilerOptions": {

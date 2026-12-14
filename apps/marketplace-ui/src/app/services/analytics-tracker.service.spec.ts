@@ -1,17 +1,19 @@
 import { NodeContext } from '../models';
-import { IContextMessage, PmLuigiContextService } from './luigi';
 import { AnalyticsTrackerService } from './analytics-tracker.service';
+import { IContextMessage, PmLuigiContextService } from './luigi';
 import { TestBed } from '@angular/core/testing';
-import { mock } from 'vitest-mock-extended';
+import { ILuigiContextTypes } from '@luigi-project/client-support-angular';
 import { MockProvider } from 'ng-mocks';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { ILuigiContextTypes } from '@luigi-project/client-support-angular';
+import { mock } from 'vitest-mock-extended';
 
 describe('AnalyticsTrackerService', () => {
   let service: AnalyticsTrackerService;
   let ctxSrv: PmLuigiContextService;
 
-  const makeContextMessage = (contextOverrides: Record<string, any> = {}): IContextMessage => ({
+  const makeContextMessage = (
+    contextOverrides: Record<string, any> = {},
+  ): IContextMessage => ({
     contextType: ILuigiContextTypes.UPDATE,
     context: mock<NodeContext>({
       userId: 'user-123',
@@ -101,7 +103,8 @@ describe('AnalyticsTrackerService', () => {
 
       await service.injectScript(false);
 
-      const script = document.body.querySelector<HTMLScriptElement>('script:not([src])');
+      const script =
+        document.body.querySelector<HTMLScriptElement>('script:not([src])');
       expect(script).not.toBeNull();
       expect(script!.text).toContain('svc-container-id');
       expect(script!.text).toContain('https://matomo.example.com/');
@@ -122,7 +125,8 @@ describe('AnalyticsTrackerService', () => {
 
       await service.injectScript(true);
 
-      const script = document.body.querySelector<HTMLScriptElement>('script:not([src])');
+      const script =
+        document.body.querySelector<HTMLScriptElement>('script:not([src])');
       expect(script).not.toBeNull();
       expect(script!.text).toContain('analytics-container-id');
     });

@@ -1,5 +1,5 @@
-import { CatalogDataItem, InfoLabelFilter } from 'models/index';
 import { SuggestionItem } from '@fundamental-ngx/platform';
+import { CatalogDataItem, InfoLabelFilter } from 'models/index';
 
 export const INSTALLED_BADGE_TEXT = 'INSTALLED';
 
