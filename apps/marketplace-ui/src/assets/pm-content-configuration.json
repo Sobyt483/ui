@@ -1,0 +1,68 @@
+{
+  "name": "marketplace-local",
+  "luigiConfigFragment": {
+    "data": {
+      "nodes": [
+        {
+          "pathSegment": "marketplace-local",
+          "entityType": "main",
+          "order": 700,
+          "label": "Marketplace (local)",
+          "icon": "retail-store",
+          "url": "http://localhost:4200/ui/marketplace/ui/#/marketplace",
+          "context": {
+            "accountId": ":core_platform-mesh_io_accountId",
+            "uiConfig": {
+              "filters": [
+                {
+                  "label": "Category",
+                  "providerMetadataPath": "spec.data.category"
+                },
+                {
+                  "label": "Provider",
+                  "providerMetadataPath": "spec.data.provider"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "pathSegment": "provider",
+          "entityType": "main",
+          "hideFromNav": true,
+          "children": [
+            {
+              "pathSegment": ":providerName",
+              "hideFromNav": true,
+              "url": "http://localhost:4200/ui/marketplace/ui/#/provider/:providerName",
+              "context": {
+                "providerName": ":providerName",
+                "accountId": ":core_platform-mesh_io_accountId"
+              }
+            }
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "locale": "",
+          "textDictionary": {
+            "marketplace": "Marketplace"
+          }
+        },
+        {
+          "locale": "en",
+          "textDictionary": {
+            "marketplace": "Marketplace"
+          }
+        },
+        {
+          "locale": "de",
+          "textDictionary": {
+            "marketplace": "Marktplatz"
+          }
+        }
+      ]
+    }
+  }
+}
