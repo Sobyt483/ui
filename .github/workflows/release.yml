@@ -12,6 +12,7 @@ on:
         required: true
         options:
           - iam-ui
+          - marketplace-ui
           - portal
           - portal-server-lib
           - portal-ui-lib
