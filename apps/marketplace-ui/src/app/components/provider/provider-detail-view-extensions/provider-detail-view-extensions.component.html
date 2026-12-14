@@ -4,7 +4,7 @@
     [context]="context()"
     [label]="currentProvider().spec.providerMetadata.spec.displayName"
     [sandboxRules]="['allow-scripts', 'allow-same-origin', 'allow-popups']"
-    [skipCookieCheck]="'true'"
+    [skipCookieCheck]="skipCookieCheck"
     [style.height]="extensionHeight($index)"
     [viewurl]="extension.url"
     [webcomponent]="false"

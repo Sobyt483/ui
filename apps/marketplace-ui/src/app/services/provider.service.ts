@@ -69,7 +69,7 @@ export class ProviderService {
             marketplaceEntry.spec.providerMetadata,
           ),
           providerName: marketplaceEntry.metadata.name,
-          projectType: ctx.context.entityContext?.project?.type,
+          projectType: ctx.context.entityContext?.['project']?.type,
           projectId: ctx.context.projectId,
         });
       });

@@ -3,6 +3,6 @@ import { InjectionToken } from '@angular/core';
 
 export const ENV = new InjectionToken<Environment>('ENV');
 
-export interface Environment extends Record<string, any> {
+export interface Environment extends Record<string, unknown> {
   luigiContextOverwrite?: Partial<NodeContext>;
 }

@@ -19,10 +19,10 @@
               contentDensity="compact"
               displayKey="label"
               lookupKey="id"
-              [name]="filterConfig.label"
               placeholder="All"
               [autoResize]="true"
               [dataSource]="filterOptions[filterConfig.label]"
+              [name]="filterConfig.label"
               [selectedItems]="filter[filterConfig.label]"
               (selectionChange)="setFilter(filterConfig.label, $event)"
             />

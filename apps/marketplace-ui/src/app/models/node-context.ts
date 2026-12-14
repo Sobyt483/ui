@@ -5,7 +5,7 @@ export interface EntityConfig {
   contextProperty: string;
 }
 
-export interface NodeContext extends Record<string, any> {
+export interface NodeContext extends Record<string, unknown> {
   token: string;
   accountId: string;
   userId: string;
@@ -15,7 +15,7 @@ export interface NodeContext extends Record<string, any> {
   serviceProviderConfig: Record<string, string>;
   entityName: string;
   entityId: string;
-  entity: any;
+  entity: unknown;
   profileUserId?: string;
   analyticsTrackerConfig: AnalyzerTrackingConfig;
   entityContext: Record<
@@ -38,10 +38,12 @@ export interface NodeContext extends Record<string, any> {
     }
   >;
 
-  goBackContext?: GoBackContext | any;
+  goBackContext?: GoBackContext | string;
   parentNavigationContexts: string[];
   providerName?: string;
   uiConfig?: UiConfig;
+  accountPath?: string;
+  projectId?: string;
 }
 
 export interface AnalyzerTrackingConfig {

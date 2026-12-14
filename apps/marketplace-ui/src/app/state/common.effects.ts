@@ -29,7 +29,7 @@ export class CommonEffects {
           let errorMessage: string;
           if (error.error) {
             const innerError = error.error as Record<string, string>;
-            errorMessage = innerError.message;
+            errorMessage = innerError['message'];
           } else {
             errorMessage = error.message?.toString();
           }

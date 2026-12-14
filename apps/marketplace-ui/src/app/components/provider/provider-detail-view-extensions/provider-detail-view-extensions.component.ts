@@ -38,6 +38,7 @@ interface LuigiCustomMessage {
 export class ProviderDetailViewExtensionsComponent {
   readonly currentProvider = input.required<MarketplaceEntry>();
   readonly providers = input.required<readonly MarketplaceEntry[]>();
+  protected readonly skipCookieCheck = 'true';
 
   protected readonly extensions = computed(() =>
     (

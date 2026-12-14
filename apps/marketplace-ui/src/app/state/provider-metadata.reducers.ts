@@ -3,7 +3,7 @@ import {
   retrievedProviderMetadata,
 } from './provider-metadata.action';
 import { createReducer, on } from '@ngrx/store';
-import { MarketplaceEntry, ProviderMetadata } from 'models/provider-metadata';
+import { MarketplaceEntry } from 'models/provider-metadata';
 
 export const initialState: MarketplaceEntry | undefined = undefined;
 

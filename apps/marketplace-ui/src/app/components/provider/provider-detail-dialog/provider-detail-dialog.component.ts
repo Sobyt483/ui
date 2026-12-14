@@ -244,7 +244,9 @@ export class ProviderDetailDialogComponent implements OnInit, OnDestroy {
   private setUserPolicies(context: NodeContext) {
     const entityContext = context?.entityContext;
     const policies =
-      entityContext?.project?.policies || entityContext?.team?.policies || [];
+      entityContext?.['project']?.policies ||
+      entityContext?.['team']?.policies ||
+      [];
     this.userIsProviderAdmin = policies.includes('providerAdmin');
   }
 }

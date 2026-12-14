@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom, from, of } from 'rxjs';
+import { firstValueFrom, from } from 'rxjs';
 import { first, map, switchMap } from 'rxjs/operators';
 import { PmLuigiContextService } from 'services/luigi';
 
@@ -27,7 +27,6 @@ export class AnalyticsTrackerService {
             c.context?.analyticsTrackerConfig;
           const serviceProviderConfig: ServiceProviderConfig =
             c.context?.serviceProviderConfig;
-          const tenantId = c.context?.tenantId || c.context['organizationId'];
 
           const hashedUserId = from(this.digestMessage(c.context.userId));
           return hashedUserId.pipe(

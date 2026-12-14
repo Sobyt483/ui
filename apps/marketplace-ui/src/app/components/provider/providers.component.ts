@@ -12,7 +12,6 @@ import {
   DynamicPageContentComponent,
   DynamicPageTitleComponent,
 } from '@fundamental-ngx/platform';
-import { DynamicPageComponent as DynamicPageComponent_1 } from '@fundamental-ngx/platform/dynamic-page';
 import { ModalSettings } from '@luigi-project/client';
 import { Store } from '@ngrx/store';
 import { CatalogComponent } from 'components/provider/catalog';
@@ -42,15 +41,12 @@ export interface ProviderCatalogDataItem extends CatalogDataItem {
   selector: 'app-provider-all',
   imports: [
     LinkComponent,
-    DynamicPageComponent_1,
+    DynamicPageComponent,
     DynamicPageTitleComponent,
     DynamicPageContentComponent,
     CatalogComponent,
     ProviderEmptyComponent,
     AsyncPipe,
-    DynamicPageComponent,
-    DynamicPageContentComponent,
-    DynamicPageTitleComponent,
   ],
   templateUrl: './providers.component.html',
   styleUrl: './providers.component.scss',
@@ -65,6 +61,7 @@ export class ProvidersComponent implements OnInit {
   initialFilter?: string;
   isLoading: Subject<boolean> = new BehaviorSubject(true);
   installableProviders: Observable<ProviderCatalogDataItem[]>;
+  protected readonly emptyCatalogTitle = 'There are no available Services.';
   private entityId?: string;
   private entityType?: string;
 

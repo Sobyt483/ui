@@ -4,10 +4,10 @@
     <span
       class="verification-label"
       fd-object-status
+      [fd-inline-help]="verificationInfoData.hint || ''"
       [glyph]="verificationInfoData.icon || 'verified'"
       [label]="verificationInfoData.label"
       [status]="verificationInfoData.status || 'informative'"
-      [fd-inline-help]="verificationInfoData.hint || ''"
     ></span>
   </div>
 }
