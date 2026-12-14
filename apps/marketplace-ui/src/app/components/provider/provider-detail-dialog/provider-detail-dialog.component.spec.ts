@@ -94,6 +94,7 @@ describe('ProviderDetailDialogComponent', () => {
           contextObservable: () => luigiContextSubject,
         }),
         provideMockStore({
+          initialState: { changingProviderNames: [] },
           selectors: [
             { selector: selectProviderMetadata, value: undefined },
             { selector: selectProviderMetadataProductOwners, value: [] },
