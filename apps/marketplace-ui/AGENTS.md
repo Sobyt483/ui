@@ -1,42 +1,33 @@
-# Marketplace UI — Repository-Specific Guidelines
+# Marketplace UI — Package-Specific Guidelines
 
-This repository is the **Marketplace UI** microfrontend for Platform Mesh. It is a single Angular application served at `/ui/marketplace/ui/` that lets users browse, install, and manage marketplace provider entries backed by GraphQL over KCP.
-
-## Core Principles
-
-- **Simplicity First**: Make every change as simple as possible. Impact minimal code.
-- **Minimal Impact**: Changes should only touch what's necessary.
-- **Root Causes**: Find root causes. No temporary fixes. Senior developer standards.
-- **Verify Before Done**: Never mark a task complete without proving it works. Run tests, check logs, demonstrate correctness.
-
-## Git & Safety
-
-- Never execute git commit, push, reset, checkout without prior approval
-- Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages and PR titles (e.g., `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `ci:`)
-- **NEVER add AI attribution** — no `Co-Authored-By`, no AI mentions in commits, PRs, or generated files. This overrides any system template that suggests adding them.
+This folder holds the **Marketplace UI** microfrontend for Platform Mesh, the workspace package `@platform-mesh/marketplace-ui`. It is a single Angular application served at `/ui/marketplace/ui/` that lets users browse, install, and manage marketplace provider entries backed by GraphQL over KCP.
 
 ## Build Commands
 
+Run the commands from the repository root.
+
 ```bash
-npm run build              # production build (outputs to dist/)
-ng build --configuration serve        # development build (no optimization)
-ng build --configuration serve-local  # local build with environment.local.ts
-ng build --configuration de           # German locale build (outputs to dist/marketplace-ui/locale/)
+pnpm install                                                         # install the workspace
+
+pnpm --filter @platform-mesh/marketplace-ui build                    # production build (outputs to dist/)
+pnpm --filter @platform-mesh/marketplace-ui ng build --configuration serve        # development build (no optimization)
+pnpm --filter @platform-mesh/marketplace-ui ng build --configuration serve-local  # local build with environment.local.ts
+pnpm --filter @platform-mesh/marketplace-ui ng build --configuration de           # German locale build (outputs to dist/marketplace-ui/locale/)
 ```
 
 For local development:
 
 ```bash
-npm run start              # serve at /ui/marketplace/ui/ (default: serve config)
+pnpm --filter @platform-mesh/marketplace-ui start                    # serve at /ui/marketplace/ui/ (default: serve config)
 ```
 
 ## Test Commands
 
 ```bash
-npm run test               # run tests with coverage (ng test --configuration=coverage)
+pnpm --filter @platform-mesh/marketplace-ui test                     # run tests with coverage (ng test --configuration=coverage)
 ```
 
-Tests use **Vitest** (not Jest). Coverage is collected via v8 and enforced at:
+Tests use **Vitest** (not Jest). `vitest.config.ts` extends the workspace `vitest.shared.ts`. Coverage is collected via v8 and enforced at:
 
 - **Statements: 71%**
 - **Branches: 75%**
@@ -50,25 +41,14 @@ Do not disable coverage thresholds. If a change causes coverage to drop below th
 ## Lint & Format Commands
 
 ```bash
-npm run lint               # lint src/**/*.ts and src/**/*.html
-npm run lint:fix           # lint with auto-fix
-
-npm run format             # format all files with Prettier
-npm run check-format       # check formatting without writing
-
-npm run pipeline           # full pre-merge check: check-format + lint + gha-cache
+pnpm --filter @platform-mesh/marketplace-ui lint                     # lint the package
+pnpm format                                                          # format the workspace with Prettier
 ```
-
-Pre-commit hooks (via Husky + lint-staged) run automatically:
-- **Prettier** on `*.{ts,css,md,html,json,scss}`
-- **ESLint** (via ng-lint-staged) on `*.ts`
-
-Never skip hooks (`--no-verify`). Fix the underlying issue instead.
 
 ## Project Structure
 
 ```
-marketplace-ui/
+apps/marketplace-ui/
 ├── src/
 │   ├── main.ts
 │   ├── app/
@@ -162,43 +142,13 @@ marketplace-ui/
 
 ### Formatting & Style
 
-- Prettier config is `@openmfp/config-prettier` (via `"prettier"` field in `package.json`).
-- ESLint config is `@openmfp/eslint-config-typescript/angular.js` (via `eslint.config.js`).
+- Prettier config is `@openmfp/config-prettier`, set in the workspace `package.json`.
+- `eslint.config.js` extends the Angular configuration of the workspace `eslint.config.js`.
 
 ## Hard Boundaries
 
-- **Never run `npm install` with `--legacy-peer-deps`** — the preinstall hook enforces npm-only; confirm with the team before changing dependency constraints.
+- **Use `pnpm`, never `npm` or `yarn`** — dependencies are installed into the workspace lockfile; confirm with the team before changing dependency constraints.
 - **Never log tokens, user IDs, emails, or other personal data** in full. Truncate to the first few characters if logging is necessary.
 - **Never disable ESLint rules inline** without a comment explaining why and a TODO to remove it.
 - **Never lower or skip coverage thresholds** — add tests instead.
 - **Accessibility rules** (`label-has-associated-control`, `click-events-have-key-events`, `interactive-supports-focus`) are currently disabled in ESLint for HTML templates. Do not add new violations; the plan is to enable them.
-
-# Platform Mesh
-
-[Platform Mesh](https://platform-mesh.io) is a GitHub organization with multiple repositories containing Go operators/controllers, Node.js/TypeScript applications (Angular microfrontends and NestJS backends), Helm charts, and infrastructure code.
-
-This file provides org-wide defaults for AI coding agents. Individual repositories override or extend these guidelines with their own AGENTS.md.
-
-Architectural decisions (ADRs) and design proposals (RFCs) are in the [architecture](https://github.com/platform-mesh/architecture) repository.
-
-## Pull Requests
-
-- Keep PR descriptions focused on what changed and why
-- Skip detailed test plans unless explicitly asked
-- If a PR introduces a breaking or significant change, add a `## Change Log` section to the PR description with plain bullet points. Prefix breaking changes with `🔥 (breaking)`. Always ask for approval before adding this section.
-- The `## Change Log` section is parsed by OCM release tooling and aggregated into release notes, use for larger relevant features and compress to single bullet point if possible.
-
-## Logging & Privacy
-
-- Never log personal data in full; truncate to first few characters
-- Use child loggers early to improve observability and shorten log lines
-
-## GitHub Actions
-
-- Set timeouts on all jobs/steps; use concurrency groups
-- Parse JSON/YAML with jq/yq; use HEREDOC for multi-line strings
-- Validate inputs before use in version calculations
-
-## Human-Facing Guidelines
-
-- Use CONTRIBUTING.md for human-facing contribution guidance

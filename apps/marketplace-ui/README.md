@@ -1,10 +1,10 @@
 ## Local Development Setup
 
-Store your common repository token in `.secret/common-repo`, then:
+Run the commands from the repository root:
 
 ```bash
-COMMON_REPOSITORY_TOKEN=$(cat .secret/common-repo) npm i
-npm run start
+pnpm install
+pnpm --filter @platform-mesh/marketplace-ui start
 ```
 
 The application expects a `pm-content-configuration.json` to be served (used by the Luigi shell to discover this microfrontend).
@@ -16,10 +16,6 @@ The application expects a `pm-content-configuration.json` to be served (used by 
 The application merges schemas from two endpoints. To refresh them:
 
 ```bash
-# Install helpers if needed
-npm install -D @graphql-tools/merge @graphql-tools/load @graphql-tools/graphql-file-loader
-
-# Fetch and merge both schemas
 ./scripts/fetch-schemas.sh <your-bearer-token>
 ```
 

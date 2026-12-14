@@ -15,7 +15,7 @@ tasks:
   build:
     desc: Build the application
     cmds:
-      - npm run build
+      - pnpm run build
 
   docker:build:
     desc: Build Docker image with specified tag
@@ -48,24 +48,19 @@ tasks:
   install:
     desc: Install dependencies
     cmds:
-      - COMMON_REPOSITORY_TOKEN=$(cat .secret/common-repo) npm ci
+      - pnpm install
 
   test:
-    desc: Run tests
-    cmds:
-      - npm run test:unit
-
-  test:cov:
     desc: Run tests with coverage
     cmds:
-      - npm run test:cov
+      - pnpm run test
 
   lint:
     desc: Run linter
     cmds:
-      - npm run lint
+      - pnpm run lint
 
   lint:fix:
     desc: Run linter with auto-fix
     cmds:
-      - npm run lint:fix
+      - pnpm run lint --fix
