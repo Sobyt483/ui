@@ -13,11 +13,12 @@ describe('CoreCatalogComponent', () => {
   let fixture: ComponentFixture<CatalogComponent>;
   let contextSubject: Subject<IContextMessage>;
 
-  const emitFilters = (filters: UiConfigFilter[]) =>
+  const emitFilters = (filters: UiConfigFilter[]) => {
     contextSubject.next({
       contextType: ILuigiContextTypes.UPDATE,
       context: { uiConfig: { filters } } as NodeContext,
     });
+  };
 
   beforeEach(async () => {
     contextSubject = new Subject();

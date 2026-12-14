@@ -91,7 +91,9 @@ describe('ProviderInstanceEffects', () => {
       const providerName = 'my-provider';
       const action = uninstalledProviderInstanceSuccessfully({ providerName });
       const goBackMock = vi.fn();
-      luigiClient.linkManager.mockReturnValue({ goBack: goBackMock } as any);
+      luigiClient.linkManager.mockReturnValue(
+        mock<ReturnType<LuigiClient['linkManager']>>({ goBack: goBackMock }),
+      );
 
       const effects = createEffects(action);
       effects.uninstallCompleteSuccessfully.subscribe();

@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { ILuigiContextTypes } from '@luigi-project/client-support-angular';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
-import { NodeContext } from 'models/index';
+import { NodeContext, PortalContext } from 'models/index';
 import { MockProvider } from 'ng-mocks';
 import { ReplaySubject, Subject } from 'rxjs';
 import { PmLuigiContextService } from 'services/luigi';
@@ -17,7 +17,7 @@ function createContext(token: string): NodeContext {
     userId: 'user-1',
     entityType: 'project',
     portalBaseUrl: 'https://portal.example.com',
-    portalContext: {} as any,
+    portalContext: {} as PortalContext,
     serviceProviderConfig: {},
     entityName: 'my-project',
     entityId: 'proj-123',

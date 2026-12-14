@@ -26,7 +26,7 @@ const buildEntry = (
 
 describe('providersReducer', () => {
   it('should return initial state (empty array) for unknown action', () => {
-    const state = providersReducer(undefined, { type: '@@UNKNOWN' } as any);
+    const state = providersReducer(undefined, { type: '@@UNKNOWN' });
     expect(state).toEqual([]);
   });
 

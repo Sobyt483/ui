@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { ILuigiContextTypes } from '@luigi-project/client-support-angular';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ConfirmationDialogDecision } from 'models/dialog';
-import { Label, MarketplaceEntry, ProviderMetadata } from 'models/index';
+import { MarketplaceEntry, ProviderMetadata } from 'models/index';
 import { PROVIDER_INSTANCE_INSTALLED } from 'models/luigi-go-back';
 import { MockProvider } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
@@ -13,7 +13,6 @@ import { GraphqlService } from 'services/graphql.service';
 import { NotificationService } from 'services/notification.service';
 import { unInstallProviderInstance } from 'state/changing-provider-instance.actions';
 import { loadProviders } from 'state/providers.actions';
-import { mock } from 'vitest-mock-extended';
 
 const buildProviderMetadata = (
   overrides: Partial<ProviderMetadata['spec']> = {},

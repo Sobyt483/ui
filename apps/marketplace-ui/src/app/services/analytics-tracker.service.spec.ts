@@ -12,7 +12,7 @@ describe('AnalyticsTrackerService', () => {
   let ctxSrv: PmLuigiContextService;
 
   const makeContextMessage = (
-    contextOverrides: Record<string, any> = {},
+    contextOverrides: Record<string, unknown> = {},
   ): IContextMessage => ({
     contextType: ILuigiContextTypes.UPDATE,
     context: mock<NodeContext>({
@@ -39,7 +39,9 @@ describe('AnalyticsTrackerService', () => {
   });
 
   afterEach(() => {
-    document.body.querySelectorAll('script').forEach((s) => s.remove());
+    document.body.querySelectorAll('script').forEach((s) => {
+      s.remove();
+    });
   });
 
   describe('digestMessage', () => {
@@ -63,7 +65,9 @@ describe('AnalyticsTrackerService', () => {
 
   describe('injectScript', () => {
     beforeEach(() => {
-      document.body.querySelectorAll('script').forEach((s) => s.remove());
+      document.body.querySelectorAll('script').forEach((s) => {
+        s.remove();
+      });
     });
 
     it('should not inject a script when analyticsTrackerConfig is missing', async () => {

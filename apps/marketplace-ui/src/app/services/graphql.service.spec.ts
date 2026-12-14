@@ -6,6 +6,7 @@ import {
   NodeContext,
   PermissionClaimSelector,
   PermissionClaimSelectorRequirement,
+  PortalContext,
   ProviderMetadataFilter,
 } from 'models/index';
 import { MockProvider } from 'ng-mocks';
@@ -14,7 +15,6 @@ import { ApolloFactory } from 'services/apollo-factory';
 import { LuigiClient } from 'services/luigi';
 import { luigiContextSelector } from 'services/luigi/state';
 import { type Mock } from 'vitest';
-import { mock } from 'vitest-mock-extended';
 
 const mockMarketplaceEntry: MarketplaceEntry = {
   metadata: { name: 'test-provider' },
@@ -97,7 +97,7 @@ const mockLuigiContext: NodeContext = {
   userId: 'user-1',
   entityType: 'project',
   portalBaseUrl: 'https://portal.example.com',
-  portalContext: {} as any,
+  portalContext: {} as PortalContext,
   serviceProviderConfig: {},
   entityName: 'my-project',
   entityId: 'proj-123',
@@ -113,13 +113,11 @@ describe('GraphqlService', () => {
   let service: GraphqlService;
   let mockStore: MockStore;
   let mockApolloQuery: Mock;
-  let mockApolloMutate: Mock;
   let mockWsApolloMutate: Mock;
   let mockSendCustomMessage: Mock;
 
   beforeEach(() => {
     mockApolloQuery = vi.fn();
-    mockApolloMutate = vi.fn();
     mockWsApolloMutate = vi.fn();
     mockSendCustomMessage = vi.fn();
 
@@ -214,10 +212,7 @@ describe('GraphqlService', () => {
         }),
       );
 
-      let result: MarketplaceEntry[] | undefined;
-      service
-        .getMarketplaceEntries(undefined, customFilter)
-        .subscribe((res) => (result = res));
+      service.getMarketplaceEntries(undefined, customFilter).subscribe();
       mockStore.refreshState();
 
       expect(mockApolloQuery).toHaveBeenCalledWith(
@@ -236,10 +231,7 @@ describe('GraphqlService', () => {
 
       mockWsApolloMutate.mockReturnValue(of({ data: {} }));
 
-      let completed = false;
-      service
-        .installProviderInstance(mockMarketplaceEntry)
-        .subscribe(() => (completed = true));
+      service.installProviderInstance(mockMarketplaceEntry).subscribe();
       mockStore.refreshState();
 
       expect(mockWsApolloMutate).toHaveBeenCalledWith(
@@ -384,10 +376,7 @@ describe('GraphqlService', () => {
     it('should mutate with correct name and send custom message', () => {
       mockWsApolloMutate.mockReturnValue(of({ data: {} }));
 
-      let completed = false;
-      service
-        .unInstallExtension('test-provider')
-        .subscribe(() => (completed = true));
+      service.unInstallExtension('test-provider').subscribe();
       mockStore.refreshState();
 
       expect(mockWsApolloMutate).toHaveBeenCalledWith(

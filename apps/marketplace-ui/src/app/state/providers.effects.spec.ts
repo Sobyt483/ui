@@ -5,7 +5,7 @@ import { Actions } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { MockStore, createMockStore } from '@ngrx/store/testing';
 import { MarketplaceEntry } from 'models/index';
-import { EMPTY, Observable, ReplaySubject, of } from 'rxjs';
+import { Observable, ReplaySubject, Subscriber, of } from 'rxjs';
 import { GraphqlService } from 'services/graphql.service';
 import { MockProxy, mock } from 'vitest-mock-extended';
 
@@ -85,8 +85,8 @@ describe('ProvidersEffects', () => {
 
     it('should emit nothing (EMPTY) when getMarketplaceEntries errors', () => {
       graphqlService.getMarketplaceEntries.mockReturnValue(
-        new (class extends Observable<any> {
-          _subscribe(subscriber: any): void {
+        new (class extends Observable<MarketplaceEntry[]> {
+          _subscribe(subscriber: Subscriber<MarketplaceEntry[]>): void {
             subscriber.error(new Error('GraphQL Error'));
           }
         })(),

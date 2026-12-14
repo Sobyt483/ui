@@ -4,7 +4,7 @@ import { NodeContext } from 'models/index';
 
 describe('luigiContextReducer', () => {
   it('should return initialState (undefined) for unknown action', () => {
-    const state = luigiContextReducer(undefined, { type: '@@UNKNOWN' } as any);
+    const state = luigiContextReducer(undefined, { type: '@@UNKNOWN' });
     expect(state).toBeUndefined();
   });
 

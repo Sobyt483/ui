@@ -1,6 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { MessageBoxService } from '@fundamental-ngx/core';
+import {
+  MessageBoxContent,
+  MessageBoxRef,
+  MessageBoxService,
+} from '@fundamental-ngx/core';
 import { Actions } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { createMockStore } from '@ngrx/store/testing';
@@ -32,7 +36,7 @@ describe('CommonEffects', () => {
   });
 
   afterEach(() => {
-    (mockStore as any).complete?.();
+    mockStore.complete();
   });
 
   function createEffects(action: Action) {
@@ -97,9 +101,10 @@ describe('CommonEffects', () => {
       const closeMock = vi.fn();
       let approveButtonCallback: (() => void) | undefined;
 
-      messageBoxService.open.mockImplementation((config: any) => {
-        approveButtonCallback = config.approveButtonCallback;
-        return { close: closeMock } as any;
+      messageBoxService.open.mockImplementation((content) => {
+        approveButtonCallback = (content as MessageBoxContent)
+          .approveButtonCallback;
+        return mock<MessageBoxRef>({ close: closeMock });
       });
 
       const dispatchSpy = vi.spyOn(mockStore, 'dispatch');
@@ -126,9 +131,10 @@ describe('CommonEffects', () => {
       const closeMock = vi.fn();
       let approveButtonCallback: (() => void) | undefined;
 
-      messageBoxService.open.mockImplementation((config: any) => {
-        approveButtonCallback = config.approveButtonCallback;
-        return { close: closeMock } as any;
+      messageBoxService.open.mockImplementation((content) => {
+        approveButtonCallback = (content as MessageBoxContent)
+          .approveButtonCallback;
+        return mock<MessageBoxRef>({ close: closeMock });
       });
 
       const dispatchSpy = vi.spyOn(mockStore, 'dispatch');
@@ -159,7 +165,9 @@ describe('CommonEffects', () => {
   describe('goBack', () => {
     it('should call linkManager().goBack with the action', () => {
       const goBackMock = vi.fn();
-      luigiClient.linkManager.mockReturnValue({ goBack: goBackMock } as any);
+      luigiClient.linkManager.mockReturnValue(
+        mock<ReturnType<LuigiClient['linkManager']>>({ goBack: goBackMock }),
+      );
       const action = goBackAction({
         action: LuigiGoBackAction.RESOURCE_ACCOUNT_EDITED,
       });

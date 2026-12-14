@@ -126,7 +126,7 @@ describe('ProviderDetailDialogComponent', () => {
 
   describe('showInstallButton', () => {
     it('should return false when marketplaceEntry is not set', () => {
-      component.marketplaceEntry = undefined as any;
+      component.marketplaceEntry = undefined as unknown as MarketplaceEntry;
       expect(component['showInstallButton']()).toBe(false);
     });
 
@@ -147,7 +147,7 @@ describe('ProviderDetailDialogComponent', () => {
 
   describe('showUninstallButton', () => {
     it('should return false when marketplaceEntry is not set', () => {
-      component.marketplaceEntry = undefined as any;
+      component.marketplaceEntry = undefined as unknown as MarketplaceEntry;
       expect(component['showUninstallButton']()).toBe(false);
     });
 
@@ -225,7 +225,7 @@ describe('ProviderDetailDialogComponent', () => {
     });
 
     it('should not throw when marketplaceEntry is not set', async () => {
-      component.marketplaceEntry = undefined as any;
+      component.marketplaceEntry = undefined as unknown as MarketplaceEntry;
       await expect(component['uninstallExtension']()).resolves.not.toThrow();
     });
   });
@@ -238,7 +238,9 @@ describe('ProviderDetailDialogComponent', () => {
     });
 
     it('should not throw when URL is undefined', () => {
-      expect(() => component['goToExternalLink'](undefined)).not.toThrow();
+      expect(() => {
+        component['goToExternalLink'](undefined);
+      }).not.toThrow();
     });
   });
 
@@ -264,10 +266,7 @@ describe('ProviderDetailDialogComponent', () => {
   describe('ngOnInit and ngOnDestroy', () => {
     it('should subscribe on init and unsubscribe on destroy', () => {
       const store = TestBed.inject(MockStore) as MockStore;
-      store.overrideSelector(
-        selectProviderMetadata,
-        buildMarketplaceEntry() as any,
-      );
+      store.overrideSelector(selectProviderMetadata, buildMarketplaceEntry());
       store.refreshState();
 
       const contextMsg = mock<IContextMessage>({
@@ -280,7 +279,7 @@ describe('ProviderDetailDialogComponent', () => {
               displayName: '',
               type: '',
             },
-          } as any,
+          },
         },
       });
       luigiContextSubject.next(contextMsg);

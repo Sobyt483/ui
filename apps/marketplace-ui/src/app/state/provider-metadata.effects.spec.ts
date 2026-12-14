@@ -81,10 +81,7 @@ describe('ProviderMetadataEffects', () => {
 
       actions$.next(loadProviderMetadata({ providerName: 'test-provider' }));
 
-      let emittedAction: Action | undefined;
-      effects.loadProviderMetadata.subscribe(
-        (action) => (emittedAction = action),
-      );
+      effects.loadProviderMetadata.subscribe();
 
       expect(graphqlService.getMarketplaceEntries).toHaveBeenCalledOnce();
     });

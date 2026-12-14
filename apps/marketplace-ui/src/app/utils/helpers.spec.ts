@@ -28,18 +28,20 @@ describe('prettifyErrorMessage', () => {
   });
 
   it('should return undefined when input is undefined', () => {
-    expect(prettifyErrorMessage(undefined as any)).toBeUndefined();
+    expect(
+      prettifyErrorMessage(undefined as unknown as string),
+    ).toBeUndefined();
   });
 });
 
 describe('triggerMatomoEvent', () => {
   it('should push the event to window._mtm when _mtm is defined', () => {
-    const pushMock = vi.fn();
-    (window as any)._mtm = { push: pushMock };
+    const mtm: unknown[] = [];
+    window._mtm = mtm;
 
     triggerMatomoEvent('TestEvent', { key1: 'value1', key2: 'value2' });
 
-    expect(pushMock).toHaveBeenCalledWith({
+    expect(mtm).toContainEqual({
       event: 'TestEvent',
       key1: 'value1',
       key2: 'value2',
@@ -47,23 +49,23 @@ describe('triggerMatomoEvent', () => {
   });
 
   it('should push event without parameters when no params provided', () => {
-    const pushMock = vi.fn();
-    (window as any)._mtm = { push: pushMock };
+    const mtm: unknown[] = [];
+    window._mtm = mtm;
 
     triggerMatomoEvent('SimpleEvent');
 
-    expect(pushMock).toHaveBeenCalledWith({ event: 'SimpleEvent' });
+    expect(mtm).toContainEqual({ event: 'SimpleEvent' });
   });
 
   it('should not throw when window._mtm is undefined', () => {
-    (window as any)._mtm = undefined;
+    window._mtm = undefined;
 
-    expect(() =>
-      triggerMatomoEvent('TestEvent', { key: 'value' }),
-    ).not.toThrow();
+    expect(() => {
+      triggerMatomoEvent('TestEvent', { key: 'value' });
+    }).not.toThrow();
   });
 
   afterEach(() => {
-    delete (window as any)._mtm;
+    delete window._mtm;
   });
 });

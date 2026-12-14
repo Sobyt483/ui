@@ -1,4 +1,7 @@
-import { ProvidersComponent } from './providers.component';
+import {
+  ProviderCatalogDataItem,
+  ProvidersComponent,
+} from './providers.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MarketplaceEntry, ProviderMetadata } from 'models/provider-metadata';
@@ -129,11 +132,11 @@ describe('ExtensionAllComponent', () => {
       store.refreshState();
 
       expect(Array.isArray(emitted)).toBe(true);
-      expect((emitted as any[]).length).toBe(2);
+      expect((emitted as ProviderCatalogDataItem[]).length).toBe(2);
     });
 
     it('should set badge text to INSTALLED when apiBindingName is present', () => {
-      let emitted: any[] = [];
+      let emitted: ProviderCatalogDataItem[] = [];
       component.installableProviders.pipe(take(1)).subscribe((items) => {
         emitted = items;
       });
@@ -143,11 +146,11 @@ describe('ExtensionAllComponent', () => {
       ]);
       store.refreshState();
 
-      expect(emitted[0].badge.text).toBe('INSTALLED');
+      expect(emitted[0]?.badge?.text).toBe('INSTALLED');
     });
 
     it('should set badge text to empty string when apiBindingName is absent', () => {
-      let emitted: any[] = [];
+      let emitted: ProviderCatalogDataItem[] = [];
       component.installableProviders.pipe(take(1)).subscribe((items) => {
         emitted = items;
       });
@@ -157,11 +160,11 @@ describe('ExtensionAllComponent', () => {
       ]);
       store.refreshState();
 
-      expect(emitted[0].badge.text).toBe('');
+      expect(emitted[0]?.badge?.text).toBe('');
     });
 
     it('should set the catalog item provider from the provider service', () => {
-      let emitted: any[] = [];
+      let emitted: ProviderCatalogDataItem[] = [];
       component.installableProviders.pipe(take(1)).subscribe((items) => {
         emitted = items;
       });
@@ -175,7 +178,7 @@ describe('ExtensionAllComponent', () => {
     });
 
     it('should carry the raw providerMetadata for downstream filtering', () => {
-      let emitted: any[] = [];
+      let emitted: ProviderCatalogDataItem[] = [];
       component.installableProviders.pipe(take(1)).subscribe((items) => {
         emitted = items;
       });
@@ -188,7 +191,7 @@ describe('ExtensionAllComponent', () => {
     });
 
     it('should include additionalInfo with Category when category is set', () => {
-      let emitted: any[] = [];
+      let emitted: ProviderCatalogDataItem[] = [];
       component.installableProviders.pipe(take(1)).subscribe((items) => {
         emitted = items;
       });
