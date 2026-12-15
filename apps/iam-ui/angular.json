@@ -45,14 +45,9 @@
                 "output": "./assets/fundamental-styles-theming/"
               },
               {
-                "glob": "**/*",
-                "input": "./node_modules/@sap-theming/theming-base-content/content/Base/baseLib/baseTheme/fonts/",
-                "output": "./assets/theming-base/baseTheme/fonts/"
-              },
-              {
-                "glob": "**/*",
-                "input": "./node_modules/@sap-theming/theming-base-content/content/Base/baseLib/sap_horizon/fonts/",
-                "output": "./assets/theming-base/sap_horizon/fonts/"
+                "glob": "{baseTheme,sap_horizon}/fonts/**/*",
+                "input": "./node_modules/@sap-theming/theming-base-content/content/Base/baseLib/",
+                "output": "./Base/baseLib/"
               }
             ],
             "styles": ["projects/ui/src/styles.css"],
