@@ -1286,7 +1286,7 @@ export class ResourceListComponent {}
 ## References
 
 - [Kubernetes GraphQL Gateway](../kubernetes-graphql-gateway/CLAUDE.local.md)
-- [Portal UI Library Generic UI](https://github.com/platform-mesh/portal-ui-lib/blob/main/docs/readme-generic-ui.md)
+- [Portal UI Library Generic UI](../../../libs/portal-ui-lib/docs/readme-generic-ui.md)
 - [Headlamp](https://github.com/kubernetes-sigs/headlamp)
 - [OpenMFP Documentation](https://openmfp.org)
 - [Luigi Project](https://luigi-project.io)
