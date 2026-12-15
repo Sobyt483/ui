@@ -2,9 +2,9 @@
 
 `platform-mesh/ui` is the workspace repository for the Platform Mesh UI code: the portal, its libraries and the micro-frontends. They share one toolchain, one dependency set, one CI and one release pipeline, so a change that touches the portal, its libraries and a micro-frontend lands in one pull request.
 
-The repository is being set up. The packages move in one by one, as planned in [epic: UI monorepo platform-mesh/ui](https://github.com/platform-mesh/portal/issues/879) and [RFC 013: Repository Consolidation](https://github.com/platform-mesh/architecture/blob/main/rfc/013-repo-consolidation.md):
+The packages moved here from their own repositories, which are now archived, as planned in [epic: UI monorepo platform-mesh/ui](https://github.com/platform-mesh/ui/issues/45) and [RFC 013: Repository Consolidation](https://github.com/platform-mesh/architecture/blob/main/rfc/013-repo-consolidation.md):
 
-| Repository                                                                                                     | Folder                     | Kind           |
+| Archived repository                                                                                            | Folder                     | Kind           |
 | -------------------------------------------------------------------------------------------------------------- | -------------------------- | -------------- |
 | [`portal`](https://github.com/platform-mesh/portal) (frontend and backend)                                     | `apps/portal`              | app            |
 | [`iam-ui`](https://github.com/platform-mesh/iam-ui)                                                            | `apps/iam-ui`              | micro-frontend |
@@ -13,9 +13,7 @@ The repository is being set up. The packages move in one by one, as planned in [
 | [`portal-ui-lib`](https://github.com/platform-mesh/portal-ui-lib) (`@platform-mesh/portal-ui-lib`)             | `libs/portal-ui-lib`       | npm library    |
 | [`portal-server-lib`](https://github.com/platform-mesh/portal-server-lib) (`@platform-mesh/portal-server-lib`) | `libs/portal-server-lib`   | npm library    |
 
-Until a package has moved, its existing repository stays the place to work on it.
-
-Each repository moves in with its full history, as described in [Importing a repository](docs/importing-a-repository.md).
+Each repository moved in with its full history, as described in [Importing a repository](docs/importing-a-repository.md).
 
 ## Working in the repository
 

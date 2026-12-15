@@ -2,7 +2,7 @@
 
 This repository is the workspace for the Platform Mesh UI code: the portal (frontend and backend), the micro-frontends `iam-ui`, `marketplace-ui` and `generic-resource-ui`, and the npm libraries `@platform-mesh/portal-ui-lib` and `@platform-mesh/portal-server-lib`.
 
-The repository is being set up as planned in [epic: UI monorepo platform-mesh/ui](https://github.com/platform-mesh/portal/issues/879). The workspace layout, tooling and commit scopes are decided in [portal#881](https://github.com/platform-mesh/portal/issues/881). Until a package has moved here, work on it in its existing repository.
+The packages moved here from their own repositories, which are now archived, as planned in [epic: UI monorepo platform-mesh/ui](https://github.com/platform-mesh/ui/issues/45). The workspace layout, tooling and commit scopes are decided in [ui#47](https://github.com/platform-mesh/ui/issues/47).
 
 ## Workspace
 

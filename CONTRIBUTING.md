@@ -6,7 +6,7 @@ We want to make contributing to this project as easy and transparent as possible
 
 We use GitHub to track issues and feature requests, as well as accept pull requests.
 
-This repository is being set up as the workspace for the Platform Mesh UI code (see [epic: UI monorepo platform-mesh/ui](https://github.com/platform-mesh/portal/issues/879)). Until a package has moved here, contribute to it in its existing repository.
+This repository is the workspace for the Platform Mesh UI code (see [epic: UI monorepo platform-mesh/ui](https://github.com/platform-mesh/ui/issues/45)). The repositories the packages came from are archived; contribute here.
 
 ## Pull requests
 
