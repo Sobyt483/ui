@@ -437,16 +437,6 @@ describe('AddMemberDialogComponent', () => {
     });
   });
 
-  describe('fakeFilterFunc', () => {
-    it('should return content unchanged', () => {
-      const users = [mockUser];
-
-      const result = component.fakeFilterFunc(users);
-
-      expect(result).toBe(users);
-    });
-  });
-
   describe('displayFunc', () => {
     it('should display full name when available', () => {
       const result = component.displayFunc(mockUser);
@@ -587,18 +577,15 @@ describe('AddMemberDialogComponent', () => {
     });
 
     it('should add the previewed item when UI5 accepts it and clear the input', () => {
-      vi.useFakeTimers();
       const el = input();
       el.value = 'Invite new@example.com';
       component.previewedSuggestionIdx = 1;
 
       component.onSuggestionAccepted(el);
-      vi.runAllTimers();
 
       expect(component.selectedInvitees).toHaveLength(1);
       expect(component.previewedSuggestionIdx).toBeUndefined();
       expect(el.value).toBe('');
-      vi.useRealTimers();
     });
 
     it('should not add anything when the input text does not match the previewed item', () => {
@@ -610,23 +597,6 @@ describe('AddMemberDialogComponent', () => {
 
       expect(component.selectedMembers).toHaveLength(0);
       expect(el.value).toBe('typed manually');
-    });
-
-    it('should size the User/Role columns by content once rows exist', () => {
-      expect(component.hasRows).toBe(false);
-
-      component.selectedInvitees = [
-        { user: { email: 'a@b.c', userId: '' } as User, roles: [] } as Member,
-      ];
-      const short = component.columnWidths;
-      component.selectedMembers = [mockMember];
-      const long = component.columnWidths;
-
-      expect(component.hasRows).toBe(true);
-      expect(short.user).toMatch(/^calc\(\(100% - 135px\) \* 0\.\d+\)$/);
-      expect(parseFloat(long.user.split('* ')[1])).toBeGreaterThan(
-        parseFloat(short.user.split('* ')[1]),
-      );
     });
 
     it('should not add anything without a previewed item', () => {
@@ -713,32 +683,6 @@ describe('AddMemberDialogComponent', () => {
       component.touched = false;
 
       expect(component.hasError()).toBe(false);
-    });
-  });
-
-  describe('showByline', () => {
-    it('should return false when dropdown has email value', () => {
-      component.dropDownValues = [{ email: 'test@example.com' }];
-
-      expect(component.showByline).toBe(false);
-    });
-
-    it('should return true when dropdown has user value', () => {
-      component.dropDownValues = [{ user: mockUser }];
-
-      expect(component.showByline).toBe(true);
-    });
-
-    it('should return true when dropdown has noData value', () => {
-      component.dropDownValues = [{ noData: true }];
-
-      expect(component.showByline).toBe(true);
-    });
-
-    it('should return true when dropdown is empty', () => {
-      component.dropDownValues = [];
-
-      expect(component.showByline).toBe(true);
     });
   });
 });

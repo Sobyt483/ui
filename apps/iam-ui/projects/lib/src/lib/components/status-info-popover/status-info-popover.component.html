@@ -30,7 +30,7 @@
             (click)="showItemList()"
           />
         }
-        <ui5-tag [design]="toTagDesign(selectedItem.status)">
+        <ui5-tag [design]="selectedItem.status">
           @if (selectedItem.glyph) {
             <ui5-icon slot="icon" [name]="selectedItem.glyph" />
           }
@@ -51,7 +51,7 @@
     >
       @for (item of statusInformation.items; track item.header) {
         <ui5-li [attr.data-idx]="$index" [icon]="item.glyph">
-          <ui5-tag slot="detail" [design]="toTagDesign(item.status)">
+          <ui5-tag slot="detail" [design]="item.status">
             @if (item.glyph) {
               <ui5-icon slot="icon" [name]="item.glyph" />
             }

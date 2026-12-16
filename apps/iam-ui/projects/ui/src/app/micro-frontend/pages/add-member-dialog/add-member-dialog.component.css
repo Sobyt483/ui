@@ -1,20 +1,39 @@
-/* Suggestion items mirror the original fd-combobox list: 48px rows with a 48px thumbnail. */
+/* UI5 gives suggestion items a fixed single-line height; let them grow to the 3rem content. */
 ui5-suggestion-item-custom {
-  --_ui5_list_item_base_height: 3rem;
-  height: 3rem;
+  height: auto;
 }
 
+/* "N users found" header styled like the original fd-list information message. */
+ui5-suggestion-item-group::part(header) {
+  height: 2rem;
+  /* 8px text inset like the original; the inner padding is only reachable through this private UI5 var */
+  --_ui5_list_item_base_padding: 0 0.5rem;
+  background: var(--sapInformationBackground);
+  color: var(--sapTextColor);
+}
+
+ui5-suggestion-item-group::part(title) {
+  /* The inner header root has a fixed 0.5rem top padding (not exported, no variable);
+     cancelling it on the title centres the text in the 2rem bar. */
+  margin-top: -0.5rem;
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSmallSize);
+  font-weight: normal;
+}
+
+/* Suggestion content: 3rem rows with a 3rem thumbnail, like the original fd-combobox list. */
 .suggestion-row {
   display: flex;
   align-items: center;
-  gap: 1.125rem;
+  gap: 0.75rem;
   height: 3rem;
 }
 
+/* Title and byline stacked at the top of the item, like the original list item. */
 .suggestion-text {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 0.25rem;
   align-self: stretch;
   font-size: var(--sapFontSize);
   color: var(--sapList_TextColor);
@@ -28,11 +47,6 @@ ui5-suggestion-item-custom {
   flex: 1;
   align-items: center;
   justify-content: center;
-}
-
-/* Single-line user items (no byline) keep the title at the top like the original; invite stays centred. */
-.suggestion-text.user-text:has(> :only-child) {
-  justify-content: flex-start;
 }
 
 .suggestion-text.invite-text {
@@ -56,7 +70,7 @@ ui5-suggestion-item-custom {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--sapBackgroundColor, #f5f5f5);
+  background: var(--sapBackgroundColor);
 }
 
 /* Match original ~16px vertical + 32px horizontal padding on dialog content */
@@ -73,25 +87,18 @@ ui5-suggestion-item-custom {
   font-size: var(--sapFontSize);
 }
 
+/* Gap between the search input and the table, like the original dialog */
 .add-form-row {
-  /* 1.75rem matches orig gap between input bottom and table top (~32px) */
-  margin-bottom: 1.9375rem;
+  margin-bottom: 2rem;
 }
 
 .add-form-field {
   display: flex;
   flex-direction: column;
-  /* Match original input width (~448px at 16px root) */
   max-width: 28rem;
 
   ui5-input {
     width: 100%;
-  }
-
-  /* Match original: standard font size for label (orig used 14px, not small) */
-  ui5-label {
-    font-size: var(--sapFontSize);
-    color: var(--sapTextColor);
   }
 }
 
@@ -110,10 +117,6 @@ ui5-table-header-row {
   border-top: none;
 }
 
-ui5-table-row {
-  border-bottom: none;
-}
-
 /* Remove table row/cell dividers to match original bordered table box */
 ui5-table-cell {
   border-top: none;
@@ -130,7 +133,7 @@ ui5-table-row {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  border-top: 1px solid var(--sapList_BorderColor, #e4e4e4);
+  border-top: 1px solid var(--sapList_BorderColor);
   background: var(--sapBackgroundColor, #f5f5f5);
   flex-shrink: 0;
 }
@@ -141,26 +144,7 @@ ui5-table-row {
   margin: 0.25rem 0 0;
 }
 
-.actions {
-  text-align: right;
-}
-
-/* Empty state message inside the table (ui5-table noDataText area) */
-.empty-table-msg {
-  text-align: center;
-  color: var(--sapNeutralTextColor);
-  padding: 0.75rem;
-  margin: 0;
-  border: 1px solid var(--sapList_BorderColor, #e4e4e4);
-  border-top: none;
-}
-
 /* Original "Invite" / "Add" group rows */
-/* Original thumbnail cell: the 48px avatar fills the 48px row without vertical padding. */
-.add-table ui5-table-row:not(.group-header) ui5-table-cell:first-child {
-  padding-block: 0;
-}
-
 ui5-table-row.group-header {
   background-color: var(--sapList_TableGroupHeaderBackground);
 }
@@ -169,12 +153,5 @@ ui5-table-row.group-header {
 .user-info {
   display: flex;
   flex-direction: column;
-  padding: 0 1rem;
   color: var(--sapList_TextColor);
-}
-
-.member-info {
-  align-self: flex-start;
-  min-height: 4rem;
-  padding-top: 0.5rem;
 }

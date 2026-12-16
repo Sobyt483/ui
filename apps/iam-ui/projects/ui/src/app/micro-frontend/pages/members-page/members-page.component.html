@@ -185,7 +185,6 @@
                     actions table cell|Actions table cell text on the members
                     page
                   "
-                  style="text-align: right"
                   width="15rem"
                   >Actions</ui5-table-header-cell
                 >
@@ -281,7 +280,7 @@
                 </ui5-table-cell>
 
                 <!-- Roles column -->
-                <ui5-table-cell style="min-width: 20rem">
+                <ui5-table-cell>
                   @if (currentUserIsOwner) {
                     <ui5-multi-combobox
                       [attr.data-testid]="
@@ -316,10 +315,7 @@
 
                 <!-- Actions column -->
                 @if (currentUser) {
-                  <ui5-table-cell
-                    class="action-column-alignment"
-                    horizontal-align="End"
-                  >
+                  <ui5-table-cell horizontal-align="End">
                     @if (this.ownersCount() > 1) {
                       @if (!isCurrentUser(member) && currentUserIsOwner) {
                         <ui5-button

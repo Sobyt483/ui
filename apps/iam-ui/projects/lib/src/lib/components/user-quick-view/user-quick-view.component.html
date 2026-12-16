@@ -1,9 +1,13 @@
-<!-- The ng-content trigger (avatar/icon) opens the popover on click -->
+<!-- The ng-content trigger (avatar/icon) opens the popover on click, Enter or Space -->
 <div
   #opener
   aria-haspopup="dialog"
   class="quick-view-opener"
+  role="button"
+  tabindex="0"
   (click)="togglePopover()"
+  (keydown.enter)="togglePopover()"
+  (keydown.space)="$event.preventDefault(); togglePopover()"
 >
   <ng-content />
 </div>

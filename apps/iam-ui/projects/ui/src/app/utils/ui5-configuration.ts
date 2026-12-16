@@ -1,4 +1,8 @@
-// Side-effect imports that register UI5 icons and illustrations used across the ui project.
+// Side-effect imports that register UI5 icons and illustrations used across the ui project,
+// plus the `json-imports/Themes.js` of theming/main/fiori: only sap_horizon is built in, and
+// these register every other theme (lazy-loaded per theme) so `sap-theme` can switch it.
+import { ignoreCustomElements } from '@ui5/webcomponents-base/dist/IgnoreCustomElements.js';
+import '@ui5/webcomponents-fiori/dist/generated/json-imports/Themes.js';
 // Standard illustrations
 import '@ui5/webcomponents-fiori/dist/illustrations/NoSearchResults.js';
 import '@ui5/webcomponents-fiori/dist/illustrations/tnt/Avatar.js';
@@ -28,3 +32,10 @@ import '@ui5/webcomponents-icons/dist/sort-descending.js';
 import '@ui5/webcomponents-icons/dist/sys-cancel.js';
 import '@ui5/webcomponents-icons/dist/video.js';
 import '@ui5/webcomponents-icons/dist/visits.js';
+import '@ui5/webcomponents-theming/dist/generated/json-imports/Themes.js';
+import '@ui5/webcomponents/dist/generated/json-imports/Themes.js';
+
+// Angular components are never registered as custom elements: without this UI5 waits
+// up to 1s for slotted `app-*` / `iam-*` children (e.g. iam-avatar in a table cell) before rendering them.
+ignoreCustomElements('app-');
+ignoreCustomElements('iam-');

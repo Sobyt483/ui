@@ -113,15 +113,13 @@
     <!-- noDataText shown inside the table when no rows exist, matching original row -->
     <ui5-table class="add-table" [noDataText]="noDataText">
       <ui5-table-header-row slot="headerRow">
-        <ui5-table-header-cell [width]="hasRows ? '73px' : '25px'" />
+        <!-- Avatar column fits a size S avatar; User and Role share the rest equally (UI5 default). -->
+        <ui5-table-header-cell width="4.5rem" />
         <ui5-table-header-cell
           i18n="User|Column title of a table for user names"
-          [width]="hasRows ? columnWidths.user : '406px'"
           >User</ui5-table-header-cell
         >
-        <ui5-table-header-cell
-          i18n="Role|Column title of a table for user role"
-          [width]="hasRows ? columnWidths.role : '403px'"
+        <ui5-table-header-cell i18n="Role|Column title of a table for user role"
           >Role</ui5-table-header-cell
         >
         <ui5-table-header-cell
@@ -168,7 +166,7 @@
               }
             </ui5-multi-combobox>
           </ui5-table-cell>
-          <ui5-table-cell class="actions">
+          <ui5-table-cell horizontal-align="End">
             <ui5-button
               design="Transparent"
               icon="sys-cancel"
@@ -192,7 +190,7 @@
             <iam-avatar size="s" [user]="member.user" />
           </ui5-table-cell>
           <ui5-table-cell>
-            <div class="user-info member-info" id="add-member-dialog-user-info">
+            <div class="user-info" id="add-member-dialog-user-info">
               <div>
                 {{ member.user.firstName }}
                 {{ member.user.lastName }}
@@ -225,7 +223,7 @@
               }
             </ui5-multi-combobox>
           </ui5-table-cell>
-          <ui5-table-cell class="actions">
+          <ui5-table-cell horizontal-align="End">
             <ui5-button
               design="Transparent"
               icon="sys-cancel"

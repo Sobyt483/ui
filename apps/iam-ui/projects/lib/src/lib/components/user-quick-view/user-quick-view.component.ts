@@ -16,11 +16,10 @@ import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
 import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
 import { Link } from '@fundamental-ngx/ui5-webcomponents/link';
 import { ResponsivePopover } from '@fundamental-ngx/ui5-webcomponents/responsive-popover';
-import { Title } from '@fundamental-ngx/ui5-webcomponents/title';
 
 @Component({
   selector: 'app-user-quick-view[user]',
-  imports: [ResponsivePopover, Avatar, Button, Link, Title],
+  imports: [ResponsivePopover, Avatar, Button, Link],
   standalone: true,
   templateUrl: './user-quick-view.component.html',
   styleUrl: './user-quick-view.component.scss',

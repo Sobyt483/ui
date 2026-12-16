@@ -16,21 +16,3 @@ body {
   background: var(--sapBackgroundColor, #f5f6f7);
   color: var(--sapTextColor, #32363a);
 }
-
-/* Add-members suggestions: "N users found" header styled like the original information list
-   message. sapInformationBackgroundColor is not among the theme parameters UI5 loads. */
-ui5-suggestion-item-group::part(header) {
-  height: 2rem;
-  background: var(--sapInformationBackgroundColor, #e1f4ff);
-  color: var(--sapTextColor);
-  --sapFontHeader6Size: var(--sapFontSmallSize);
-}
-
-ui5-suggestion-item-group::part(title) {
-  font-family: var(--sapFontFamily);
-  font-weight: normal;
-}
-
-ui5-suggestion-item-custom::part(native-li) {
-  padding-inline-start: 0.5rem;
-}

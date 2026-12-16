@@ -38,6 +38,7 @@
     "@ui5/webcomponents-base": "2.29.0",
     "@ui5/webcomponents-fiori": "2.29.0",
     "@ui5/webcomponents-icons": "2.29.0",
+    "@ui5/webcomponents-theming": "2.29.0",
     "apollo-angular": "14.2.0",
     "deep-equal": "2.2.3",
     "deepmerge": "4.3.1",

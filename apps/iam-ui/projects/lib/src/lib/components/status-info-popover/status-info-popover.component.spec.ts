@@ -17,7 +17,7 @@ describe('StatusInfoPopoverComponent', () => {
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
     componentRef.setInput('statusInfo', {
-      items: [{ header: 'Item 1', status: 'negative', glyph: 'error' }],
+      items: [{ header: 'Item 1', status: 'Negative', glyph: 'error' }],
     });
     fixture.detectChanges();
   });
@@ -31,7 +31,7 @@ describe('StatusInfoPopoverComponent', () => {
       items: [
         {
           header: 'Item 1',
-          status: 'negative',
+          status: 'Negative',
           glyph: 'error',
           content: '',
         },
@@ -43,11 +43,21 @@ describe('StatusInfoPopoverComponent', () => {
     expect(component.selectedItem).toEqual(statusInfo.items[0]);
   });
 
+  it.each([
+    [{ status: 'Positive', items: [] }, 'Positive'],
+    [{ items: [{ status: 'Critical' }] }, 'Critical'],
+    [{ items: [] }, 'Neutral'],
+  ])('should resolve the tag design of %j', (statusInfo, expected) => {
+    componentRef.setInput('statusInfo', statusInfo);
+
+    expect(component.tagDesign).toBe(expected);
+  });
+
   it('should update selectedItem when selectItem is called', () => {
     const item: StatusItem = {
       content: '',
       header: 'Item 2',
-      status: 'negative',
+      status: 'Negative',
       glyph: 'warning',
     };
 

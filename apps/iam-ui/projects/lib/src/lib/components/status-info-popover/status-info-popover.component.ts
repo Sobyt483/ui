@@ -1,4 +1,4 @@
-import { ObjectStatusType, StatusInfo, StatusItem } from '../../models';
+import { StatusInfo, StatusItem } from '../../models';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
 import { Icon } from '@fundamental-ngx/ui5-webcomponents/icon';
@@ -7,24 +7,6 @@ import { ListItemStandard } from '@fundamental-ngx/ui5-webcomponents/list-item-s
 import { ResponsivePopover } from '@fundamental-ngx/ui5-webcomponents/responsive-popover';
 import { Tag } from '@fundamental-ngx/ui5-webcomponents/tag';
 import { Title } from '@fundamental-ngx/ui5-webcomponents/title';
-
-/** Maps our internal status type to UI5 Tag design values. */
-function toTagDesign(
-  status: ObjectStatusType | undefined,
-): 'Positive' | 'Negative' | 'Critical' | 'Information' | 'Neutral' {
-  switch (status) {
-    case 'positive':
-      return 'Positive';
-    case 'negative':
-      return 'Negative';
-    case 'critical':
-      return 'Critical';
-    case 'information':
-      return 'Information';
-    default:
-      return 'Neutral';
-  }
-}
 
 @Component({
   selector: 'app-status-info-popover',
@@ -62,10 +44,11 @@ export class StatusInfoPopoverComponent {
         : null;
   }
 
-  get tagDesign():
-    'Positive' | 'Negative' | 'Critical' | 'Information' | 'Neutral' {
-    return toTagDesign(
-      this.statusInformation.status ?? this.statusInformation.items[0]?.status,
+  get tagDesign(): StatusItem['status'] {
+    return (
+      this.statusInformation.status ??
+      this.statusInformation.items[0]?.status ??
+      'Neutral'
     );
   }
 
@@ -87,6 +70,4 @@ export class StatusInfoPopoverComponent {
   showItemList(): void {
     this.selectedItem = null;
   }
-
-  protected toTagDesign = toTagDesign;
 }

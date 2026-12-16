@@ -1,16 +1,6 @@
 import { EventEmitter } from '@angular/core';
+import type ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import { Subject } from 'rxjs';
-
-/**
- * UI5 button design types (maps to `design` attribute on `ui5-button`).
- */
-export type ButtonDesign =
-  | 'Default'
-  | 'Emphasized'
-  | 'Transparent'
-  | 'Positive'
-  | 'Negative'
-  | 'Attention';
 
 /**
  * A custom button to be displayed in the header.
@@ -22,9 +12,9 @@ export interface CustomButton {
    */
   show: Subject<boolean>;
   /**
-   * Button design per UI5 Button design types
+   * `ui5-button` design
    */
-  type: ButtonDesign;
+  type: `${ButtonDesign}`;
   /**
    * Text of the button
    */

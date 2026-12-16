@@ -36,21 +36,6 @@ import {
 } from '@platform-mesh/iam-lib';
 import { BehaviorSubject, Subscription, debounceTime } from 'rxjs';
 
-let measureContext: CanvasRenderingContext2D | null | undefined;
-
-/** Width of a text in the list font (14px "72"); falls back to an average glyph width. */
-function measureText(text: string): number {
-  if (measureContext === undefined) {
-    measureContext = document.createElement('canvas').getContext('2d');
-    if (measureContext) {
-      measureContext.font = '14px "72", "72full", Arial, Helvetica, sans-serif';
-    }
-  }
-  return measureContext
-    ? Math.ceil(measureContext.measureText(text).width)
-    : text.length * 7;
-}
-
 export type DropDownValue =
   { user: User } | { email: string } | { noData: true };
 
@@ -107,33 +92,6 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
    * Returns the "N users found" header text shown above the suggestion list,
    * matching the original fd-combobox behaviour.
    */
-  /** The original auto-layout table widened the avatar column once rows were added. */
-  get hasRows(): boolean {
-    return this.selectedMembers.length + this.selectedInvitees.length > 0;
-  }
-
-  /**
-   * The original auto-layout table split the free space between User and Role
-   * in proportion to their content: the longest user text (+ list padding) vs.
-   * the role combobox (measured on the original as ~235px).
-   */
-  get columnWidths(): { user: string; role: string } {
-    const texts = [
-      ...this.selectedInvitees.map((m) => m.user.email ?? ''),
-      ...this.selectedMembers.flatMap((m) => [
-        `${m.user.firstName ?? ''} ${m.user.lastName ?? ''}${m.user.lastName ? '' : ` ${m.user.userId}`}`.trim(),
-        m.user.lastName ? m.user.userId : '',
-      ]),
-    ];
-    const user = Math.max(0, ...texts.map(measureText)) + 9;
-    const share = user / (user + 235);
-    // 135px = avatar (73px) + actions (62px) columns
-    return {
-      user: `calc((100% - 135px) * ${share.toFixed(4)})`,
-      role: `calc((100% - 135px) * ${(1 - share).toFixed(4)})`,
-    };
-  }
-
   get suggestionHeaderText(): string {
     const count = this.filteredUsersCollectionLength ?? 0;
     return count > 1 ? `${count} users found` : `${count} user found`;
@@ -379,7 +337,8 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
   /**
    * UI5 fires "change" when a suggestion is accepted (click or Enter). Add the
    * previewed item like the original combobox did and clear the text UI5 wrote
-   * into the input.
+   * into the input. UI5 picks up a value changed in the change handler, so the
+   * next accepted suggestion with the same text fires "change" again.
    */
   onSuggestionAccepted(input: HTMLInputElement): void {
     const idx = this.previewedSuggestionIdx;
@@ -389,7 +348,7 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
       return;
     }
     this.itemClicked(value);
-    setTimeout(() => (input.value = ''));
+    input.value = '';
   }
 
   clearSearch() {
@@ -438,16 +397,5 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
     if ('email' in value) return 'paper-plane';
     if ('user' in value) return 'employee';
     return '';
-  }
-
-  /** Pass-through filter — actual filtering is done server-side. */
-  fakeFilterFunc(content: User[]): User[] {
-    return content;
-  }
-
-  get showByline(): boolean {
-    return !(
-      this.dropDownValues.length > 0 && 'email' in this.dropDownValues[0]
-    );
   }
 }

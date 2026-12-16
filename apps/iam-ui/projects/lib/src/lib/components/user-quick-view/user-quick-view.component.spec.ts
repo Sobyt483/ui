@@ -152,6 +152,20 @@ describe('UserQuickViewComponent', () => {
     });
   });
 
+  describe('opener', () => {
+    it.each(['Enter', ' '])('should toggle the popover on %j', (key) => {
+      fixture.componentRef.setInput('user', { userId: 'C776' } as User);
+      fixture.detectChanges();
+      const opener: HTMLElement =
+        fixture.nativeElement.querySelector('.quick-view-opener');
+      const toggle = vi.spyOn(component, 'togglePopover');
+
+      opener.dispatchEvent(new KeyboardEvent('keydown', { key }));
+
+      expect(toggle).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('isOpenChange', () => {
     it('should not throw when called with true', () => {
       expect(() => {

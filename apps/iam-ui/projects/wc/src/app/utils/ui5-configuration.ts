@@ -1,4 +1,5 @@
 // Side-effect imports that register UI5 icons used in wc components.
+import { ignoreCustomElements } from '@ui5/webcomponents-base/dist/IgnoreCustomElements.js';
 // TNT illustrations used in dashboard-list
 import '@ui5/webcomponents-fiori/dist/illustrations/tnt/Avatar.js';
 import '@ui5/webcomponents-fiori/dist/illustrations/tnt/NoApplications.js';
@@ -11,3 +12,8 @@ import '@ui5/webcomponents-icons/dist/post.js';
 import '@ui5/webcomponents-icons/dist/slim-arrow-down.js';
 import '@ui5/webcomponents-icons/dist/slim-arrow-right.js';
 import '@ui5/webcomponents-icons/dist/video.js';
+
+// Angular components are never registered as custom elements: without this UI5 waits
+// up to 1s for slotted `app-*` / `iam-*` children before rendering them.
+ignoreCustomElements('app-');
+ignoreCustomElements('iam-');
