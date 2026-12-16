@@ -1,57 +1,29 @@
+import { RoleSelectionChangeEvent } from '../members-page/members-page.component';
 import { ERROR_MUST_HAVE_AT_LEAST_ONE_ROLE } from '../members-page/string-variables';
 import { CdkScrollable } from '@angular/cdk/scrolling';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   OnDestroy,
   OnInit,
-  ViewChild,
   inject,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import {
-  ComboboxComponent,
-  ContentDensityDirective,
-  InitialFocusDirective,
-  MultiComboboxSelectionChangeEvent,
-  PopoverComponent,
-} from '@fundamental-ngx/core';
-import { AvatarComponent } from '@fundamental-ngx/core/avatar';
-import {
-  BarComponent,
-  BarElementDirective,
-  BarRightDirective,
-} from '@fundamental-ngx/core/bar';
-import { ButtonComponent } from '@fundamental-ngx/core/button';
-import {
-  DynamicPageComponent,
-  DynamicPageContentComponent,
-  DynamicPageFooterComponent,
-  DynamicPageHeaderComponent,
-} from '@fundamental-ngx/core/dynamic-page';
-import {
-  FormItemComponent,
-  FormLabelComponent,
-  FormMessageComponent,
-} from '@fundamental-ngx/core/form';
-import {
-  ListBylineDirective,
-  ListComponent,
-  ListContentDirective,
-  ListItemComponent,
-  ListMessageDirective,
-  ListThumbnailDirective,
-  ListTitleDirective,
-} from '@fundamental-ngx/core/list';
-import { MultiComboboxComponent } from '@fundamental-ngx/core/multi-combobox';
-import {
-  TableBodyDirective,
-  TableCellDirective,
-  TableComponent,
-  TableHeaderDirective,
-  TableRowDirective,
-} from '@fundamental-ngx/core/table';
+import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
+import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
+import { Icon } from '@fundamental-ngx/ui5-webcomponents/icon';
+import { Input } from '@fundamental-ngx/ui5-webcomponents/input';
+import { Label } from '@fundamental-ngx/ui5-webcomponents/label';
+import { MultiComboBox } from '@fundamental-ngx/ui5-webcomponents/multi-combo-box';
+import { MultiComboBoxItem } from '@fundamental-ngx/ui5-webcomponents/multi-combo-box-item';
+import { SuggestionItemCustom } from '@fundamental-ngx/ui5-webcomponents/suggestion-item-custom';
+import { SuggestionItemGroup } from '@fundamental-ngx/ui5-webcomponents/suggestion-item-group';
+import { Table } from '@fundamental-ngx/ui5-webcomponents/table';
+import { TableCell } from '@fundamental-ngx/ui5-webcomponents/table-cell';
+import { TableHeaderCell } from '@fundamental-ngx/ui5-webcomponents/table-header-cell';
+import { TableHeaderRow } from '@fundamental-ngx/ui5-webcomponents/table-header-row';
+import { TableRow } from '@fundamental-ngx/ui5-webcomponents/table-row';
 import {
   AvatarComponent as IAMAvatarComponent,
   LuigiClient,
@@ -64,6 +36,21 @@ import {
 } from '@platform-mesh/iam-lib';
 import { BehaviorSubject, Subscription, debounceTime } from 'rxjs';
 
+let measureContext: CanvasRenderingContext2D | null | undefined;
+
+/** Width of a text in the list font (14px "72"); falls back to an average glyph width. */
+function measureText(text: string): number {
+  if (measureContext === undefined) {
+    measureContext = document.createElement('canvas').getContext('2d');
+    if (measureContext) {
+      measureContext.font = '14px "72", "72full", Arial, Helvetica, sans-serif';
+    }
+  }
+  return measureContext
+    ? Math.ceil(measureContext.measureText(text).width)
+    : text.length * 7;
+}
+
 export type DropDownValue =
   { user: User } | { email: string } | { noData: true };
 
@@ -72,37 +59,23 @@ export const MAX_USERS_SHOWN = 5;
 @Component({
   selector: 'app-add-member-dialog',
   imports: [
-    DynamicPageComponent,
-    DynamicPageHeaderComponent,
-    DynamicPageContentComponent,
     CdkScrollable,
-    FormItemComponent,
-    FormLabelComponent,
-    ComboboxComponent,
-    ContentDensityDirective,
-    FormsModule,
-    ListMessageDirective,
-    FormMessageComponent,
-    ListThumbnailDirective,
-    AvatarComponent,
-    ListContentDirective,
-    ListTitleDirective,
-    ListBylineDirective,
+    NgTemplateOutlet,
     IAMAvatarComponent,
-    TableComponent,
-    TableHeaderDirective,
-    TableRowDirective,
-    TableCellDirective,
-    TableBodyDirective,
-    ListComponent,
-    ListItemComponent,
-    MultiComboboxComponent,
-    ButtonComponent,
-    DynamicPageFooterComponent,
-    BarComponent,
-    BarRightDirective,
-    BarElementDirective,
-    InitialFocusDirective,
+    Label,
+    Input,
+    Icon,
+    SuggestionItemCustom,
+    SuggestionItemGroup,
+    Avatar,
+    Table,
+    TableHeaderRow,
+    TableHeaderCell,
+    TableRow,
+    TableCell,
+    MultiComboBox,
+    MultiComboBoxItem,
+    Button,
   ],
   templateUrl: './add-member-dialog.component.html',
   styleUrl: './add-member-dialog.component.css',
@@ -126,10 +99,45 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
   touched = false;
   emailDomains: string[] = [];
   currentEntity?: string;
+  /** i18n text for the table empty-state message */
+  noDataText = $localize`:No new members added yet|text when no members are selected to be added:No new members added yet`;
   private subscriptions = new Subscription();
 
-  @ViewChild('typeahead')
-  typeahead!: PopoverComponent;
+  /**
+   * Returns the "N users found" header text shown above the suggestion list,
+   * matching the original fd-combobox behaviour.
+   */
+  /** The original auto-layout table widened the avatar column once rows were added. */
+  get hasRows(): boolean {
+    return this.selectedMembers.length + this.selectedInvitees.length > 0;
+  }
+
+  /**
+   * The original auto-layout table split the free space between User and Role
+   * in proportion to their content: the longest user text (+ list padding) vs.
+   * the role combobox (measured on the original as ~235px).
+   */
+  get columnWidths(): { user: string; role: string } {
+    const texts = [
+      ...this.selectedInvitees.map((m) => m.user.email ?? ''),
+      ...this.selectedMembers.flatMap((m) => [
+        `${m.user.firstName ?? ''} ${m.user.lastName ?? ''}${m.user.lastName ? '' : ` ${m.user.userId}`}`.trim(),
+        m.user.lastName ? m.user.userId : '',
+      ]),
+    ];
+    const user = Math.max(0, ...texts.map(measureText)) + 9;
+    const share = user / (user + 235);
+    // 135px = avatar (73px) + actions (62px) columns
+    return {
+      user: `calc((100% - 135px) * ${share.toFixed(4)})`,
+      role: `calc((100% - 135px) * ${(1 - share).toFixed(4)})`,
+    };
+  }
+
+  get suggestionHeaderText(): string {
+    const count = this.filteredUsersCollectionLength ?? 0;
+    return count > 1 ? `${count} users found` : `${count} user found`;
+  }
 
   async ngOnInit() {
     this.subscriptions.add(
@@ -146,10 +154,32 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
     });
   }
 
-  onRoleChange(
-    event: MultiComboboxSelectionChangeEvent,
+  buildRoleSelectionEvent(
+    ui5Event: CustomEvent,
     potentialMember: Member,
-  ) {
+    allRoles: Role[],
+  ): RoleSelectionChangeEvent {
+    const rawItems = (ui5Event.detail as { items: Element[] }).items;
+    const selectedRoleIds = rawItems.map(
+      (item) => (item as HTMLElement).getAttribute('value') ?? '',
+    );
+    const selectedRoles = allRoles.filter((r) =>
+      selectedRoleIds.includes(r.id),
+    );
+
+    return {
+      selectedItems: selectedRoles,
+      source: {
+        selectedItems: selectedRoles,
+        setValue: (items: Role[]) => {
+          potentialMember.roles = items;
+          this.cdr.detectChanges();
+        },
+      },
+    };
+  }
+
+  onRoleChange(event: RoleSelectionChangeEvent, potentialMember: Member) {
     if ((event.selectedItems as Role[]).length > 0) {
       potentialMember.roles = event.selectedItems as Role[];
     } else {
@@ -158,6 +188,14 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
       );
       event.source.setValue(potentialMember.roles);
     }
+  }
+
+  isRoleSelected(member: Member, role: Role): boolean {
+    return member.roles.some((r) => r.id === role.id);
+  }
+
+  getSelectedRoleValues(member: Member): string[] {
+    return member.roles.map((r) => r.id);
   }
 
   addMembers(): void {
@@ -289,10 +327,6 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
     );
   }
 
-  fakeFilterFunc(content: User[]): User[] {
-    return content;
-  }
-
   displayFunc(user: User): string {
     if (user) {
       return user.firstName
@@ -334,6 +368,30 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
     this.clearSearch();
   }
 
+  /** Index of the suggestion previewed by click or arrow keys (UI5 "selection-change"). */
+  previewedSuggestionIdx?: number;
+
+  onSuggestionPreview(item: HTMLElement | null): void {
+    const idx = item?.dataset['idx'];
+    this.previewedSuggestionIdx = idx === undefined ? undefined : +idx;
+  }
+
+  /**
+   * UI5 fires "change" when a suggestion is accepted (click or Enter). Add the
+   * previewed item like the original combobox did and clear the text UI5 wrote
+   * into the input.
+   */
+  onSuggestionAccepted(input: HTMLInputElement): void {
+    const idx = this.previewedSuggestionIdx;
+    this.previewedSuggestionIdx = undefined;
+    const value = idx === undefined ? undefined : this.dropDownValues[idx];
+    if (!value || this.getSuggestionText(value) !== input.value) {
+      return;
+    }
+    this.itemClicked(value);
+    setTimeout(() => (input.value = ''));
+  }
+
   clearSearch() {
     this.filter('');
     this.currentInput = '';
@@ -359,9 +417,37 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
     );
   }
 
+  getSuggestionText(value: DropDownValue): string {
+    if ('user' in value) {
+      return this.displayFunc(value.user);
+    }
+    if ('email' in value) {
+      return `Invite ${value.email}`;
+    }
+    return 'No user found';
+  }
+
+  getSuggestionDescription(value: DropDownValue): string {
+    if ('user' in value) {
+      return value.user.userId || '';
+    }
+    return '';
+  }
+
+  getSuggestionIcon(value: DropDownValue): string {
+    if ('email' in value) return 'paper-plane';
+    if ('user' in value) return 'employee';
+    return '';
+  }
+
+  /** Pass-through filter — actual filtering is done server-side. */
+  fakeFilterFunc(content: User[]): User[] {
+    return content;
+  }
+
   get showByline(): boolean {
-    return this.dropDownValues.length > 0 && 'email' in this.dropDownValues[0]
-      ? false
-      : true;
+    return !(
+      this.dropDownValues.length > 0 && 'email' in this.dropDownValues[0]
+    );
   }
 }

@@ -6,26 +6,24 @@ import {
   Input,
   Output,
 } from '@angular/core';
-import { ButtonComponent } from '@fundamental-ngx/core';
-import { ContentDensityDirective } from '@fundamental-ngx/core/content-density';
 import {
-  DynamicPageComponent,
-  DynamicPageContentComponent,
-  DynamicPageHeaderComponent,
-  DynamicPageLayoutActionsComponent,
-} from '@fundamental-ngx/core/dynamic-page';
-import { ToolbarComponent } from '@fundamental-ngx/core/toolbar';
+  DynamicPage,
+  DynamicPageHeader,
+  DynamicPageTitle,
+} from '@fundamental-ngx/ui5-webcomponents-fiori';
+import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
+import { Toolbar } from '@fundamental-ngx/ui5-webcomponents/toolbar';
+import { ToolbarButton } from '@fundamental-ngx/ui5-webcomponents/toolbar-button';
 
 @Component({
   selector: 'app-dashboard-sidebar',
   imports: [
-    DynamicPageComponent,
-    DynamicPageHeaderComponent,
-    DynamicPageLayoutActionsComponent,
-    ToolbarComponent,
-    ButtonComponent,
-    ContentDensityDirective,
-    DynamicPageContentComponent,
+    DynamicPage,
+    DynamicPageHeader,
+    DynamicPageTitle,
+    Toolbar,
+    ToolbarButton,
+    Button,
   ],
   standalone: true,
   templateUrl: './dashboard-sidebar.component.html',

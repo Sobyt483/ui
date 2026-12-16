@@ -1,89 +1,50 @@
 @if (list.length > 0) {
-  <ul fd-list [byline]="showByline">
+  <ui5-list separators="Inner">
     @for (item of list; track item.link) {
-      <li fd-list-item [attr.data-testid]="item.testId">
-        <a
-          fd-list-link
-          target="_blank"
-          [href]="item.link"
-          [style.cursor]="item.link ? 'pointer' : 'default'"
-          (click)="handleClick($event, item.link)"
-        >
-          <span fd-list-thumbnail>
-            @switch (item.type) {
-              @case ('ListItemWithImage') {
-                <fd-avatar
-                  [contain]="true"
-                  [image]="item.image"
-                  [size]="showByline ? 's' : 'xs'"
-                  [transparent]="true"
-                />
-              }
-              @case ('ListItemWithUser') {
-                <iam-avatar
-                  [size]="showByline ? 's' : 'xs'"
-                  [user]="item.user"
-                />
-              }
-              @case ('ListItemWithIcon') {
-                <fd-icon [glyph]="item.icon" />
-              }
-            }
-          </span>
-          <div fd-list-content>
-            <div fd-list-title>{{ item.title }}</div>
-            @if (showByline) {
-              <div fd-list-byline>{{ item.byline }}</div>
-            }
-          </div>
-        </a>
-      </li>
+      <ui5-li
+        [attr.data-testid]="item.testId"
+        [description]="showByline ? item.byline : undefined"
+        (click)="handleClick($event, item.link)"
+      >
+        @switch (item.type) {
+          @case ('ListItemWithImage') {
+            <ui5-avatar
+              shape="Square"
+              slot="image"
+              [size]="showByline ? 'S' : 'XS'"
+            >
+              <img [alt]="item.title" [src]="item.image" />
+            </ui5-avatar>
+          }
+          @case ('ListItemWithUser') {
+            <iam-avatar
+              slot="image"
+              [size]="showByline ? 's' : 'xs'"
+              [user]="item.user"
+            />
+          }
+          @case ('ListItemWithIcon') {
+            <ui5-icon slot="icon" [name]="item.icon" />
+          }
+        }
+        {{ item.title }}
+      </ui5-li>
     }
-  </ul>
+  </ui5-list>
 } @else {
-  <ul fd-list fdCompact [byline]="true">
-    <li fd-list-item>
-      <div fd-list-content>
-        <div fd-list-title [wrap]="true">
-          <figure fd-illustrated-message type="dot" [svgConfig]="svgConfig">
-            <figcaption fd-illustrated-message-figcaption>
-              <h3 fd-illustrated-message-title>
-                {{ noItemTitle }}
-              </h3>
-
-              <p fd-illustrated-message-text>
-                {{ noItemText }}
-              </p>
-              @if (actionDisabledTooltip && actionDisabled) {
-                <fd-popover [triggers]="['mouseenter', 'mouseleave']">
-                  <fd-popover-control>
-                    <ng-container *ngTemplateOutlet="addBtn" />
-                  </fd-popover-control>
-                  <ng-template fdPopoverBody>
-                    <div [style.margin.rem]="1">
-                      {{ actionDisabledTooltip }}
-                    </div>
-                  </ng-template>
-                </fd-popover>
-              } @else {
-                <ng-container *ngTemplateOutlet="addBtn" />
-              }
-            </figcaption>
-          </figure>
-        </div>
-      </div>
-    </li>
-  </ul>
+  <ui5-illustrated-message
+    design="Dot"
+    [name]="illustrationName"
+    [subtitleText]="noItemText"
+    [titleText]="noItemTitle"
+  >
+    <ui5-button
+      *requiredPolicies="rolesAllowedForAddCallback; operator: 'or'"
+      [disabled]="actionDisabled"
+      [tooltip]="actionDisabledTooltip || ''"
+      (click)="addCallback.emit()"
+    >
+      {{ addLabel }}
+    </ui5-button>
+  </ui5-illustrated-message>
 }
-
-<ng-template #addBtn>
-  <button
-    *requiredPolicies="rolesAllowedForAddCallback; operator: 'or'"
-    fd-button
-    fdCompact
-    ng-template="addBtn"
-    [disabled]="actionDisabled"
-    [label]="addLabel"
-    (click)="addCallback.emit()"
-  ></button>
-</ng-template>

@@ -4,52 +4,23 @@ import {
   IamLuigiContextService,
   LuigiClient,
 } from '../../services';
-import { AsyncPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   inject,
   input,
-  viewChild,
+  resource,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import {
-  ButtonComponent,
-  CardComponent,
-  CardContentComponent,
-  IconComponent,
-  LinkComponent,
-  PopoverBodyComponent,
-  PopoverBodyDirective,
-  PopoverComponent,
-  PopoverControlComponent,
-  QuickViewComponent,
-  QuickViewGroupComponent,
-  QuickViewSubheaderComponent,
-  QuickViewSubheaderSubtitleComponent,
-  QuickViewSubheaderTitleComponent,
-} from '@fundamental-ngx/core';
-import { AvatarComponent } from '@fundamental-ngx/core/avatar';
+import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
+import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
+import { Link } from '@fundamental-ngx/ui5-webcomponents/link';
+import { ResponsivePopover } from '@fundamental-ngx/ui5-webcomponents/responsive-popover';
+import { Title } from '@fundamental-ngx/ui5-webcomponents/title';
 
 @Component({
   selector: 'app-user-quick-view[user]',
-  imports: [
-    PopoverComponent,
-    PopoverControlComponent,
-    PopoverBodyDirective,
-    CardComponent,
-    CardContentComponent,
-    QuickViewComponent,
-    QuickViewSubheaderComponent,
-    AvatarComponent,
-    QuickViewSubheaderTitleComponent,
-    LinkComponent,
-    QuickViewSubheaderSubtitleComponent,
-    QuickViewGroupComponent,
-    IconComponent,
-    ButtonComponent,
-    AsyncPipe,
-  ],
+  imports: [ResponsivePopover, Avatar, Button, Link, Title],
   standalone: true,
   templateUrl: './user-quick-view.component.html',
   styleUrl: './user-quick-view.component.scss',
@@ -57,7 +28,6 @@ import { AvatarComponent } from '@fundamental-ngx/core/avatar';
 })
 export class UserQuickViewComponent {
   private luigiClient = inject(LuigiClient);
-
   private avatarProviderService = inject(AvatarProviderService);
   private iamLuigiContextService = inject(IamLuigiContextService);
   /**
@@ -66,7 +36,17 @@ export class UserQuickViewComponent {
   user = input.required<User>();
   ctx = toSignal(this.iamLuigiContextService.contextObservable());
 
-  popover = viewChild.required<PopoverBodyComponent>(PopoverBodyComponent);
+  /** Loaded once per user/context; a Promise per change detection would loop forever. */
+  protected avatarImgUrl = resource({
+    params: () => ({ user: this.user(), ctx: this.ctx() }),
+    loader: () => this.getUserAvatarImgUrl(),
+  });
+
+  protected popoverOpen = false;
+
+  togglePopover(): void {
+    this.popoverOpen = !this.popoverOpen;
+  }
 
   public getUserAvatarImgUrl(): Promise<string | undefined> {
     return this.avatarProviderService.getAvatarImageUrl(
@@ -98,12 +78,8 @@ export class UserQuickViewComponent {
     window.location.href = `mailto:${email}`;
   }
 
-  public isOpenChange(isOpen: boolean) {
-    if (isOpen) {
-      setTimeout(() => {
-        this.popover()._focusFirstTabbableElement();
-      }, 0);
-    }
+  public isOpenChange(_isOpen: boolean): void {
+    // Focus management handled internally by ui5-responsive-popover
   }
 
   private openNewWindow(url: string): void {

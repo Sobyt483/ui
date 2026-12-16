@@ -1,25 +1,26 @@
-.fd-form-label {
-  text-overflow: initial !important;
+.user-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
 }
 
-.fd-overflow-layout {
-  justify-content: normal !important;
+.avatar-section {
+  flex-shrink: 0;
 }
 
-fd-facet h1 {
-  color: var(--sapContent_LabelColor) !important;
-  font-size: var(--sapFontSize) !important;
-}
-
-fd-facet h1.fd-margin-bottom--sm {
-  margin-bottom: 0 !important;
+.user-info {
+  flex: 1;
 }
 
 .user-name {
-  font-size: 20px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
 }
 
 .contact-links {
   display: flex;
   flex-direction: column;
+  gap: 0.25rem;
 }

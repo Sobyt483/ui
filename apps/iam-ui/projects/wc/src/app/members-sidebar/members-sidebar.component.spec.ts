@@ -105,4 +105,26 @@ describe('MembersSidebarComponent', () => {
     expect(component.members).toEqual([expectedUsers]);
     expect(detectChangesSpy).toHaveBeenCalled();
   });
+
+  describe('getInitials', () => {
+    it('should return initials from first and last name', () => {
+      const user: User = {
+        userId: 'u1',
+        email: '',
+        firstName: 'Jane',
+        lastName: 'Doe',
+      };
+      expect(component.getInitials(user)).toBe('JD');
+    });
+
+    it('should return user id prefix when no name', () => {
+      const user: User = { userId: 'abcdef', email: '' };
+      expect(component.getInitials(user)).toBe('AB');
+    });
+
+    it('should return ? when neither name nor userId', () => {
+      const user: User = { userId: '', email: '' };
+      expect(component.getInitials(user)).toBe('?');
+    });
+  });
 });

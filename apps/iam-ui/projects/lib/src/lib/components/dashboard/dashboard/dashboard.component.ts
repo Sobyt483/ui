@@ -3,7 +3,7 @@ import { IamLuigiContextService } from '../../../services';
 import { StatusInfoPopoverComponent } from '../../status-info-popover';
 import { DashboardGridComponent } from '../dashboard-grid/dashboard-grid.component';
 import { DashboardSidebarComponent } from '../dashboard-sidebar/dashboard-sidebar.component';
-import { flexibleLayoutConfigProvider } from './providers/flexible-layout-config';
+import { dashboardLayoutsConfiguration } from './providers/flexible-layout-config';
 import { AsyncPipe, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -15,52 +15,40 @@ import {
   inject,
 } from '@angular/core';
 import {
-  ButtonComponent,
+  DynamicPage,
+  DynamicPageHeader,
+  DynamicPageTitle,
   FlexibleColumnLayout,
-  IconComponent,
-} from '@fundamental-ngx/core';
-import { ContentDensityDirective } from '@fundamental-ngx/core/content-density';
-import {
-  DynamicPageComponent,
-  DynamicPageContentComponent,
-  DynamicPageGlobalActionsComponent,
-  DynamicPageHeaderComponent,
-  DynamicPageSubheaderComponent,
-  DynamicPageTitleContentComponent,
-} from '@fundamental-ngx/core/dynamic-page';
-import { FlexibleColumnLayoutComponent } from '@fundamental-ngx/core/flexible-column-layout';
-import { InfoLabelComponent } from '@fundamental-ngx/core/info-label';
-import {
-  MenuComponent,
-  MenuInteractiveComponent,
-  MenuItemComponent,
-  MenuTitleDirective,
-} from '@fundamental-ngx/core/menu';
-import { SplitButtonComponent } from '@fundamental-ngx/core/split-button';
-import { ToolbarComponent } from '@fundamental-ngx/core/toolbar';
+} from '@fundamental-ngx/ui5-webcomponents-fiori';
+import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
+import { Icon } from '@fundamental-ngx/ui5-webcomponents/icon';
+import { Menu } from '@fundamental-ngx/ui5-webcomponents/menu';
+import { MenuItem } from '@fundamental-ngx/ui5-webcomponents/menu-item';
+import { SplitButton } from '@fundamental-ngx/ui5-webcomponents/split-button';
+import { Tag } from '@fundamental-ngx/ui5-webcomponents/tag';
+import { Toolbar } from '@fundamental-ngx/ui5-webcomponents/toolbar';
+import { ToolbarButton } from '@fundamental-ngx/ui5-webcomponents/toolbar-button';
+
+/** Layout string values for the UI5 FlexibleColumnLayout. */
+type FCLLayout = string;
 
 @Component({
   selector: 'app-dashboard',
   imports: [
-    FlexibleColumnLayoutComponent,
+    FlexibleColumnLayout,
     NgTemplateOutlet,
     DashboardSidebarComponent,
-    DynamicPageComponent,
-    DynamicPageHeaderComponent,
-    DynamicPageTitleContentComponent,
-    InfoLabelComponent,
-    DynamicPageGlobalActionsComponent,
-    ToolbarComponent,
-    ButtonComponent,
-    ContentDensityDirective,
-    SplitButtonComponent,
-    MenuComponent,
-    MenuItemComponent,
-    MenuInteractiveComponent,
-    MenuTitleDirective,
-    IconComponent,
-    DynamicPageSubheaderComponent,
-    DynamicPageContentComponent,
+    DynamicPage,
+    DynamicPageHeader,
+    DynamicPageTitle,
+    Tag,
+    Toolbar,
+    ToolbarButton,
+    Button,
+    SplitButton,
+    Menu,
+    MenuItem,
+    Icon,
     DashboardGridComponent,
     AsyncPipe,
     StatusInfoPopoverComponent,
@@ -68,18 +56,18 @@ import { ToolbarComponent } from '@fundamental-ngx/core/toolbar';
   standalone: true,
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
-  providers: [flexibleLayoutConfigProvider],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent implements OnInit {
   private luigiContextService = inject(IamLuigiContextService);
 
-  layout: FlexibleColumnLayout = 'OneColumnStartFullScreen';
+  layout: FCLLayout = 'OneColumn';
   sidebarEnabled = false;
   sidebarTitle = '';
   deletionToolTip = 'Delete';
   noDeletionToolTip =
     "Since this product contains compliance-relevant data, you can't delete it.";
+  protected readonly layoutsConfiguration = dashboardLayoutsConfiguration;
 
   /**
    * Header that will be shown at the top of the dashboard
@@ -134,25 +122,22 @@ export class DashboardComponent implements OnInit {
 
   /**
    * Set the wanted layout unless it is TwoColumnsMidExpanded.
-   * "TwoColumnsMidExpanded" is the layout which happens when the dividing line between
-   * the content and sidebar is clicked and we want to hide the sidebar in that case,
-   * not expand it(what would have been the default behaviour).
-   * @param layout The Fundamental Flexible Layout to set
+   * "TwoColumnsMidExpanded" collapses the sidebar when the separator is dragged.
    */
-  layoutChange(layout: FlexibleColumnLayout) {
+  layoutChange(layout: FCLLayout) {
     if (layout === 'TwoColumnsMidExpanded') {
-      this.layout = 'OneColumnStartFullScreen';
+      this.layout = 'OneColumn';
     } else {
       this.layout = layout;
     }
   }
 
   isLayoutFullscreen() {
-    return this.layout === 'OneColumnStartFullScreen';
+    return this.layout === 'OneColumn';
   }
 
   closeSidebar() {
-    this.layout = 'OneColumnStartFullScreen';
+    this.layout = 'OneColumn';
   }
 
   showEditWithSecondaryButton(

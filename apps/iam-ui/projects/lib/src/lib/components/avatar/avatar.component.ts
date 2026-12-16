@@ -7,17 +7,17 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  computed,
   effect,
   inject,
   input,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Size } from '@fundamental-ngx/core';
-import { AvatarComponent as AvatarComponent_1 } from '@fundamental-ngx/core/avatar';
+import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
 
 @Component({
   selector: 'iam-avatar',
-  imports: [UserQuickViewComponent, NgTemplateOutlet, AvatarComponent_1],
+  imports: [UserQuickViewComponent, NgTemplateOutlet, Avatar],
   standalone: true,
   templateUrl: './avatar.component.html',
   styleUrl: './avatar.component.scss',
@@ -29,9 +29,9 @@ export class AvatarComponent {
   private avatarProviderService = inject(AvatarProviderService);
   private iamLuigiContextService = inject(IamLuigiContextService);
   /**
-   * The size of the avatar component.
+   * The size of the avatar component. Accepts lowercase or uppercase SAP avatar sizes.
    */
-  size = input.required<Size>();
+  size = input.required<string>();
   /**
    * The user data used to generate the avatar
    */
@@ -40,6 +40,11 @@ export class AvatarComponent {
    * Determines whether to disable the popover when clicking on the avatar
    */
   disablePopover = input<boolean>(false);
+
+  /** Uppercase size for the UI5 avatar (UI5 expects 'XS', 'S', 'M', 'L', 'XL'). */
+  readonly ui5Size = computed(
+    () => this.size().toUpperCase() as 'XS' | 'S' | 'M' | 'L' | 'XL',
+  );
 
   ctx = toSignal(this.iamLuigiContextService.contextObservable());
 
@@ -71,5 +76,11 @@ export class AvatarComponent {
     }
 
     this.cdr.detectChanges();
+  }
+
+  getInitials(user: User): string {
+    const first = user.firstName?.[0]?.toUpperCase() ?? '';
+    const last = user.lastName?.[0]?.toUpperCase() ?? '';
+    return first + last;
   }
 }

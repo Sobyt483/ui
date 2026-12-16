@@ -1,10 +1,19 @@
 .quick-view-card {
   display: inline-block;
   max-width: 350px;
+  padding: 1rem;
+}
+
+.avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
 }
 
 .group {
   display: block;
+  padding-top: 0.5rem;
 }
 
 .group-title {
@@ -21,9 +30,19 @@
 
   &.name {
     color: var(--sapLinkColor);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 
   &:hover {
     text-decoration: underline;
   }
+}
+
+.quick-view-opener {
+  display: inline-block;
+  vertical-align: middle;
 }

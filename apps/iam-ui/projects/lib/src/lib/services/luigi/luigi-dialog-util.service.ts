@@ -1,6 +1,11 @@
 import { LuigiClient } from './luigi-client.service';
 import { Injectable, inject } from '@angular/core';
-import { DialogRefBase } from '@fundamental-ngx/core/dialog';
+import { Observable } from 'rxjs';
+
+/** Minimal interface representing a dialog reference with an observable that fires on close. */
+export interface DialogLike {
+  afterClosed: Observable<unknown>;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -11,10 +16,9 @@ export class LuigiDialogUtil {
   /**
    * Subscribes to the dialogRef.afterClosed observable to add / remove the backdrops
    * provided by luigi clients ux manager.
-   * @param dialogRef The fundamentals dialog reference to apply backdrops to.
+   * @param dialogRef The dialog reference to apply backdrops to.
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  manageLuigiBackdrops(dialogRef: DialogRefBase<any>): void {
+  manageLuigiBackdrops(dialogRef: DialogLike): void {
     this.dialogOpened();
     dialogRef.afterClosed.subscribe({
       next: () => {

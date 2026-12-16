@@ -1,8 +1,6 @@
 import { AvatarComponent as IAMAvatarComponent } from '../../avatar';
 import { ListItem } from './models/list-item';
 import { SvgConfigType } from './models/svg-config-type';
-import { sapIllusDotAvatarAlternate } from './svg/dot-avatar-alternate';
-import { sapIllusDotNoApplicationsAlternate } from './svg/dot-no-applications-alternate';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -11,44 +9,32 @@ import {
   Input,
   Output,
 } from '@angular/core';
-import {
-  AvatarComponent,
-  ButtonComponent,
-  ContentDensityDirective,
-  IconComponent,
-  IllustratedMessageComponent,
-  IllustratedMessageTextDirective,
-  IllustratedMessageTitleDirective,
-  ListBylineDirective,
-  ListComponent,
-  ListContentDirective,
-  ListItemComponent,
-  ListLinkDirective,
-  ListThumbnailDirective,
-  ListTitleDirective,
-  SvgConfig,
-} from '@fundamental-ngx/core';
-import { PopoverModule } from '@fundamental-ngx/core/popover';
+import { IllustratedMessage } from '@fundamental-ngx/ui5-webcomponents-fiori';
+import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
+import { BusyIndicator } from '@fundamental-ngx/ui5-webcomponents/busy-indicator';
+import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
+import { Icon } from '@fundamental-ngx/ui5-webcomponents/icon';
+import { List } from '@fundamental-ngx/ui5-webcomponents/list';
+import { ListItemStandard } from '@fundamental-ngx/ui5-webcomponents/list-item-standard';
+
+/** Maps our SvgConfigType enum to UI5 illustration names. */
+function toIllustrationName(type: SvgConfigType): string {
+  return type === SvgConfigType.AvatarAlternate
+    ? 'tnt/Avatar'
+    : 'tnt/NoApplications';
+}
 
 @Component({
   selector: 'app-dashboard-list',
   imports: [
-    ListComponent,
-    ListItemComponent,
-    ListLinkDirective,
-    ListThumbnailDirective,
-    AvatarComponent,
-    ListContentDirective,
-    ListTitleDirective,
-    ListBylineDirective,
-    ContentDensityDirective,
-    IllustratedMessageComponent,
-    IllustratedMessageTitleDirective,
-    IllustratedMessageTextDirective,
-    ButtonComponent,
+    List,
+    ListItemStandard,
+    Avatar,
     IAMAvatarComponent,
-    IconComponent,
-    PopoverModule,
+    Icon,
+    IllustratedMessage,
+    Button,
+    BusyIndicator,
     NgTemplateOutlet,
   ],
   standalone: true,
@@ -93,11 +79,11 @@ export class DashboardListComponent {
   @Input() noItemText = 'They will appear here once added.';
 
   /**
-   * SVG configuration for the illustrated message.
+   * SVG configuration type to pick the appropriate illustration.
    */
   // eslint-disable-next-line @angular-eslint/no-input-rename
-  @Input({ required: true, transform: toSvgConfig, alias: 'svgConfigType' })
-  svgConfig!: SvgConfig;
+  @Input({ required: true, alias: 'svgConfigType' })
+  svgConfigType!: SvgConfigType;
 
   /**
    * Roles allowed to trigger the add callback.
@@ -109,28 +95,13 @@ export class DashboardListComponent {
    */
   @Output() readonly addCallback = new EventEmitter<void>();
 
+  get illustrationName(): string {
+    return toIllustrationName(this.svgConfigType);
+  }
+
   handleClick(event: Event, link?: string): void {
     if (!link) {
       event.preventDefault();
     }
   }
-}
-
-function toSvgConfig(svgConfigType: SvgConfigType): SvgConfig {
-  const avatarSvgConfig: SvgConfig = {
-    dot: {
-      file: sapIllusDotAvatarAlternate,
-      id: 'tnt-Dot-Avatar-alternate',
-    },
-  };
-
-  const noApplicationsSvgConfig: SvgConfig = {
-    dot: {
-      file: sapIllusDotNoApplicationsAlternate,
-      id: 'tnt-Dot-NoApplications-alternate',
-    },
-  };
-  return svgConfigType === SvgConfigType.AvatarAlternate
-    ? avatarSvgConfig
-    : noApplicationsSvgConfig;
 }

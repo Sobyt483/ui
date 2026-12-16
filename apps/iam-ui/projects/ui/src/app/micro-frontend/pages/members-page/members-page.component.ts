@@ -9,7 +9,6 @@ import {
   ERROR_MUST_HAVE_AT_LEAST_ONE_ROLE,
   SUCCESS_CHANGING_MEMBERS_ROLE,
 } from './string-variables';
-import { sceneUnsuccessfulAuth } from './svg/scene-unsuccessful-auth';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import {
   ChangeDetectionStrategy,
@@ -20,47 +19,31 @@ import {
 } from '@angular/core';
 import { CombinedGraphQLErrors } from '@apollo/client';
 import {
-  FormItemComponent,
-  FormLabelComponent,
-  MultiComboboxComponent,
-  MultiComboboxSelectionChangeEvent,
-} from '@fundamental-ngx/core';
-import { AvatarComponent } from '@fundamental-ngx/core/avatar';
-import { BusyIndicatorComponent } from '@fundamental-ngx/core/busy-indicator';
-import { ButtonComponent } from '@fundamental-ngx/core/button';
-import {
-  IllustratedMessageActionsComponent,
-  IllustratedMessageComponent,
-  IllustratedMessageFigcaptionComponent,
-  IllustratedMessageTextDirective,
-  IllustratedMessageTitleDirective,
-} from '@fundamental-ngx/core/illustrated-message';
-import { PaginationComponent } from '@fundamental-ngx/core/pagination';
-import {
-  ToolbarComponent,
-  ToolbarItemDirective,
-} from '@fundamental-ngx/core/toolbar';
-import {
-  DynamicPageContentComponent,
-  DynamicPageTitleComponent,
-  SearchFieldComponent,
-  TableColumnComponent,
-  TableSortChangeEvent,
-} from '@fundamental-ngx/platform';
-import {
-  DynamicPageComponent,
-  DynamicPageGlobalActionsComponent,
-  DynamicPageHeaderComponent,
-} from '@fundamental-ngx/platform/dynamic-page';
-import {
-  NoDataWrapperComponent,
-  TableComponent,
-} from '@fundamental-ngx/platform/table';
-import {
-  FdpCellDef,
-  FdpTableCell,
-  TableInitialStateDirective,
-} from '@fundamental-ngx/platform/table-helpers';
+  DynamicPage,
+  DynamicPageHeader,
+  DynamicPageTitle,
+  IllustratedMessage,
+} from '@fundamental-ngx/ui5-webcomponents-fiori';
+import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
+import { BusyIndicator } from '@fundamental-ngx/ui5-webcomponents/busy-indicator';
+import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
+import { Icon } from '@fundamental-ngx/ui5-webcomponents/icon';
+import { Input } from '@fundamental-ngx/ui5-webcomponents/input';
+import { Label } from '@fundamental-ngx/ui5-webcomponents/label';
+import { Menu } from '@fundamental-ngx/ui5-webcomponents/menu';
+import { MenuItem } from '@fundamental-ngx/ui5-webcomponents/menu-item';
+import { MultiComboBox } from '@fundamental-ngx/ui5-webcomponents/multi-combo-box';
+import { MultiComboBoxItem } from '@fundamental-ngx/ui5-webcomponents/multi-combo-box-item';
+import { Option } from '@fundamental-ngx/ui5-webcomponents/option';
+import { Select } from '@fundamental-ngx/ui5-webcomponents/select';
+import { Table } from '@fundamental-ngx/ui5-webcomponents/table';
+import { TableCell } from '@fundamental-ngx/ui5-webcomponents/table-cell';
+import { TableHeaderCell } from '@fundamental-ngx/ui5-webcomponents/table-header-cell';
+import { TableHeaderRow } from '@fundamental-ngx/ui5-webcomponents/table-header-row';
+import { TableRow } from '@fundamental-ngx/ui5-webcomponents/table-row';
+import { Title } from '@fundamental-ngx/ui5-webcomponents/title';
+import { Toolbar } from '@fundamental-ngx/ui5-webcomponents/toolbar';
+import { ToolbarButton } from '@fundamental-ngx/ui5-webcomponents/toolbar-button';
 import {
   ClaimEntityService,
   AvatarComponent as IAMAvatarComponent,
@@ -86,37 +69,44 @@ export interface AddMembersData {
   addedMembers?: User[];
 }
 
+/** Local event interface used for role selection changes. */
+export interface RoleSelectionChangeEvent {
+  selectedItems: Role[];
+  source: {
+    selectedItems: Role[];
+    setValue: (items: Role[]) => void;
+  };
+}
+
 @Component({
   selector: 'app-members-page',
   imports: [
-    ToolbarComponent,
-    ButtonComponent,
     CdkScrollable,
-    TableComponent,
-    TableInitialStateDirective,
-    TableColumnComponent,
-    FdpCellDef,
-    FdpTableCell,
-    AvatarComponent,
+    DynamicPage,
+    DynamicPageTitle,
+    DynamicPageHeader,
+    Toolbar,
+    ToolbarButton,
+    Title,
+    Button,
+    Table,
+    TableHeaderRow,
+    TableHeaderCell,
+    TableRow,
+    TableCell,
+    Avatar,
     IAMAvatarComponent,
-    NoDataWrapperComponent,
-    IllustratedMessageComponent,
-    IllustratedMessageFigcaptionComponent,
-    IllustratedMessageTitleDirective,
-    IllustratedMessageTextDirective,
-    IllustratedMessageActionsComponent,
-    PaginationComponent,
-    ToolbarItemDirective,
-    BusyIndicatorComponent,
-    SearchFieldComponent,
-    DynamicPageComponent,
-    DynamicPageTitleComponent,
-    DynamicPageHeaderComponent,
-    DynamicPageGlobalActionsComponent,
-    DynamicPageContentComponent,
-    FormItemComponent,
-    FormLabelComponent,
-    MultiComboboxComponent,
+    IllustratedMessage,
+    BusyIndicator,
+    Input,
+    Icon,
+    Label,
+    Menu,
+    MenuItem,
+    MultiComboBox,
+    MultiComboBoxItem,
+    Select,
+    Option,
   ],
   templateUrl: './members-page.component.html',
   styleUrl: './members-page.component.scss',
@@ -149,53 +139,52 @@ export class MembersPageComponent implements OnInit {
     direction: SortDirection.asc,
   };
   initialSortOrder = [this.sortBy];
+  userSortMenuOpen = signal(false);
   itemsPerPage = 10;
   currentPage = 1;
   itemsPerPageOptions: number[] = [5, 10, 15];
   isLoading = signal<boolean>(true);
   /**
    * Becomes `true` when the `users` GraphQL query fails with an error whose
-   * message is exactly `"unauthorized"` (case-insensitive) as detected via
-   * Apollo Client v4's `CombinedGraphQLErrors.is()` check.
-   *
-   * While `true` the page renders an illustrated "You are not authorized to
-   * access this content." message and hides the Add button and Search field.
-   * It is reset to `false` at the start of every `readMembers()` call.
+   * message is exactly `"unauthorized"` (case-insensitive).
    */
   isUnauthorized = signal<boolean>(false);
 
-  svgConfig = {
-    scene: {
-      url: 'assets/images/tnt-Scene-Teams.svg',
-      id: 'tnt-Scene-Teams',
-    },
-    dialog: {
-      url: 'assets/images/tnt-Dialog-Teams.svg',
-      id: 'tnt-Dialog-Teams',
-    },
-  };
-
-  noSearchResults = {
-    scene: {
-      url: 'assets/images/sapIllus-Scene-NoSearchResults.svg',
-      id: 'sapIllus-Scene-NoSearchResults',
-    },
-    dialog: {
-      url: 'assets/images/sapIllus-Dialog-NoSearchResults.svg',
-      id: 'sapIllus-Dialog-NoSearchResults',
-    },
-  };
-
-  unauthorizedConfig = {
-    scene: {
-      file: sceneUnsuccessfulAuth,
-      id: 'tnt-Scene-UnsuccessfulAuth',
-    },
-  };
   context!: NodeContext;
   currentUserId!: string;
   currentUser: Member | undefined;
   currentUserIsOwner = false;
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.totalItems() / this.itemsPerPage));
+  }
+
+  /** Page buttons for the pager: at most 9 slots, `'ellipsis'` marks a gap (same as openMFP declarative-table). */
+  get pageButtons(): (number | 'ellipsis')[] {
+    const total = this.totalPages;
+    const current = this.currentPage;
+    if (total <= 9) return Array.from({ length: total }, (_, i) => i + 1);
+
+    // [1] [leftSlot] [w1..w5] [rightSlot] [N]; the 5-page window is centred on
+    // `current` and clamped to [2 … N-1].
+    const w1 = Math.min(Math.max(current - 2, 2), total - 5);
+    const w5 = w1 + 4;
+    const middle = [w1, w1 + 1, w1 + 2, w1 + 3, w5];
+
+    if (w1 === 2) {
+      return [
+        1,
+        ...middle,
+        w5 + 1,
+        w5 === total - 1 ? total - 1 : 'ellipsis',
+        total,
+      ];
+    }
+    if (w5 === total - 1) {
+      return [1, w1 - 1 === 2 ? 2 : 'ellipsis', w1 - 1, ...middle, total];
+    }
+    return [1, 'ellipsis', ...middle, 'ellipsis', total];
+  }
 
   async ngOnInit() {
     this.context = await this.luigiContextService.getContextAsync();
@@ -243,18 +232,17 @@ export class MembersPageComponent implements OnInit {
     return `${userName}${postFix}`;
   }
 
+  isRoleSelected(member: Member, role: Role): boolean {
+    return member.roles.some((r) => r.id === role.id);
+  }
+
+  /** Returns the array of role IDs currently assigned to a member — used to drive `[selectedValues]` on the combobox. */
+  getSelectedRoleValues(member: Member): string[] {
+    return member.roles.map((r) => r.id);
+  }
+
   /**
    * Fetches the current page of members from the GraphQL API.
-   *
-   * Always resets `isUnauthorized` to `false` before issuing the request so
-   * that a subsequent successful load clears any prior error state.
-   *
-   * On error, uses Apollo Client v4's `CombinedGraphQLErrors.is()` to
-   * distinguish GraphQL-level errors from network failures. When the error
-   * list contains an entry whose `message` is `"unauthorized"` (matched
-   * case-insensitively), `isUnauthorized` is set to `true` and the template
-   * renders the illustrated authorization-error state rather than the normal
-   * empty-state or busy indicator.
    */
   readMembers(): void {
     this.isUnauthorized.set(false);
@@ -389,10 +377,32 @@ export class MembersPageComponent implements OnInit {
     );
   }
 
-  public saveMember(
-    event: MultiComboboxSelectionChangeEvent,
+  /** Builds a RoleSelectionChangeEvent from a UI5 selection-change event. */
+  buildRoleSelectionEvent(
+    ui5Event: CustomEvent,
     member: Member,
-  ): void {
+  ): RoleSelectionChangeEvent {
+    const rawItems = (ui5Event.detail as { items: Element[] }).items;
+    const selectedRoleIds = rawItems.map(
+      (item) => (item as HTMLElement).getAttribute('value') ?? '',
+    );
+    const selectedRoles = this.rolesForEntity().filter((r) =>
+      selectedRoleIds.includes(r.id),
+    );
+
+    return {
+      selectedItems: selectedRoles,
+      source: {
+        selectedItems: selectedRoles,
+        setValue: (items: Role[]) => {
+          member.roles = items;
+          this.members.set([...this.members()]);
+        },
+      },
+    };
+  }
+
+  public saveMember(event: RoleSelectionChangeEvent, member: Member): void {
     const selectedItems = event.selectedItems as Role[];
     const sortByRoleTechnicalName = (a: Role, b: Role) =>
       a.id?.localeCompare(b.id, 'en');
@@ -404,13 +414,10 @@ export class MembersPageComponent implements OnInit {
     if (
       JSON.stringify(selectedSortedRoles) === JSON.stringify(memberSortedRoles)
     ) {
-      // Fundamental Multi Combobox has a bug where it triggers the change event twice
-      // The second time around, the values will be the same as the original values so we ignore it
       return;
     }
 
     if (selectedItems.length === 0) {
-      // Defer validation to ignore the transient empty selection emitted during initialization.
       queueMicrotask(() => {
         if (event.source.selectedItems.length > 0) {
           return;
@@ -425,7 +432,6 @@ export class MembersPageComponent implements OnInit {
       return;
     }
 
-    // if the user is the owner, he cannot remove himself from the owner role
     const ownerRoleRemains = selectedItems.find((role) => role.id === 'owner');
 
     if (
@@ -498,14 +504,6 @@ export class MembersPageComponent implements OnInit {
     }
   }
 
-  selectedRoles(member: Member): Role[] {
-    return (
-      this.rolesForEntity().filter((r) =>
-        member.roles.map((mr) => mr.id).includes(r.id),
-      ) || []
-    );
-  }
-
   newPageClicked(pageNumber: number): void {
     this.currentPage = pageNumber;
     this.readMembers();
@@ -546,16 +544,17 @@ export class MembersPageComponent implements OnInit {
     this.readMembers();
   }
 
-  setRolesFilter(item: MultiComboboxSelectionChangeEvent): void {
+  onRolesFilterChange(ui5Event: CustomEvent): void {
     this.currentPage = 1;
-    this.selectedFilterRoleIds = (item.selectedItems as Role[]).map(
-      (i) => i.id,
+    const rawItems = (ui5Event.detail as { items: Element[] }).items;
+    this.selectedFilterRoleIds = rawItems.map(
+      (item) => (item as HTMLElement).getAttribute('value') ?? '',
     );
     this.readMembers();
   }
 
-  sortChange(_event: TableSortChangeEvent): void {
-    // gkr todo
+  /** Same behaviour as the original fdp-table sortable User column (both menu items). */
+  sortChange(): void {
     this.sortBy = {
       field: UserSortField.userId,
       direction: SortDirection.desc,
@@ -565,5 +564,17 @@ export class MembersPageComponent implements OnInit {
 
   noFiltersApplied(): boolean {
     return this.selectedFilterRoleIds.length === 0 && !this.searchTerm;
+  }
+
+  isFilterRoleSelected(role: Role): boolean {
+    return this.selectedFilterRoleIds.includes(role.id);
+  }
+
+  selectedRoles(member: Member): Role[] {
+    return (
+      this.rolesForEntity().filter((r) =>
+        member.roles.map((mr) => mr.id).includes(r.id),
+      ) || []
+    );
   }
 }

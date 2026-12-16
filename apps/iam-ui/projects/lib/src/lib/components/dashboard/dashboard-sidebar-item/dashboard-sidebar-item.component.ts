@@ -5,13 +5,12 @@ import {
   Input,
   Output,
 } from '@angular/core';
-import { ButtonComponent } from '@fundamental-ngx/core';
-import { BusyIndicatorComponent } from '@fundamental-ngx/core/busy-indicator';
-import { ContentDensityDirective } from '@fundamental-ngx/core/content-density';
+import { BusyIndicator } from '@fundamental-ngx/ui5-webcomponents/busy-indicator';
+import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
 
 @Component({
   selector: 'app-dashboard-sidebar-item',
-  imports: [ButtonComponent, ContentDensityDirective, BusyIndicatorComponent],
+  imports: [Button, BusyIndicator],
   standalone: true,
   templateUrl: './dashboard-sidebar-item.component.html',
   styleUrl: './dashboard-sidebar-item.component.scss',

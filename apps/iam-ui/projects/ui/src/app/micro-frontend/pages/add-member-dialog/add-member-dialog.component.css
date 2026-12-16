@@ -1,39 +1,180 @@
-::ng-deep .fd-dynamic-page__title-area {
-  display: none !important;
+/* Suggestion items mirror the original fd-combobox list: 48px rows with a 48px thumbnail. */
+ui5-suggestion-item-custom {
+  --_ui5_list_item_base_height: 3rem;
+  height: 3rem;
 }
 
-#emptyTableMessage {
-  text-align: center;
-}
-::ng-deep .fd-scrollbar {
-  display: contents;
-}
-
-#add-member-dialog-user-info {
-  padding: 0;
+.suggestion-row {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+  height: 3rem;
 }
 
-fd-combobox,
-fd-form-message {
-  max-width: 50%;
+.suggestion-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: stretch;
+  font-size: var(--sapFontSize);
+  color: var(--sapList_TextColor);
+}
+
+.suggestion-byline {
+  color: var(--sapContent_LabelColor);
+}
+
+.suggestion-no-data {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Single-line user items (no byline) keep the title at the top like the original; invite stays centred. */
+.suggestion-text.user-text:has(> :only-child) {
+  justify-content: flex-start;
+}
+
+.suggestion-text.invite-text {
+  justify-content: center;
+}
+
+/* Original invite thumbnail: transparent avatar with a paper-plane glyph. */
+.invite-avatar {
+  background: transparent;
+  border: none;
+  color: var(--sapContent_IconColor);
+}
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+/* Match original modal background (sapBackgroundColor = light grey, not white) */
+.add-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--sapBackgroundColor, #f5f5f5);
+}
+
+/* Match original ~16px vertical + 32px horizontal padding on dialog content */
+.add-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 2rem;
+}
+
+/* Match original: 14px intro text */
+.add-description {
+  margin: 0 0 1rem;
+  color: var(--sapTextColor);
+  font-size: var(--sapFontSize);
+}
+
+.add-form-row {
+  /* 1.75rem matches orig gap between input bottom and table top (~32px) */
+  margin-bottom: 1.9375rem;
+}
+
+.add-form-field {
+  display: flex;
+  flex-direction: column;
+  /* Match original input width (~448px at 16px root) */
+  max-width: 28rem;
+
+  ui5-input {
+    width: 100%;
+  }
+
+  /* Match original: standard font size for label (orig used 14px, not small) */
+  ui5-label {
+    font-size: var(--sapFontSize);
+    color: var(--sapTextColor);
+  }
+}
+
+.add-table {
+  width: 100%;
+  border: 1px solid var(--sapList_BorderColor);
+}
+
+/* Role combobox in table rows must fill the cell */
+ui5-table-cell ui5-multi-combobox {
+  width: 100%;
+}
+
+/* Match original: no top border on header, row dividers handled by shadow DOM */
+ui5-table-header-row {
+  border-top: none;
+}
+
+ui5-table-row {
+  border-bottom: none;
+}
+
+/* Remove table row/cell dividers to match original bordered table box */
+ui5-table-cell {
+  border-top: none;
+}
+
+ui5-table-row {
+  border-bottom: none;
+}
+
+/* Sticky footer matching original fd-dynamic-page-footer */
+.add-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--sapList_BorderColor, #e4e4e4);
+  background: var(--sapBackgroundColor, #f5f5f5);
+  flex-shrink: 0;
+}
+
+.error-message {
+  color: var(--sapNegativeTextColor);
+  font-size: var(--sapFontSmallSize);
+  margin: 0.25rem 0 0;
 }
 
 .actions {
   text-align: right;
 }
 
-fd-select {
-  width: 100px;
-}
-
-::ng-deep .add-member-avatar fd-popover {
-  display: inherit !important;
-}
-
-.group-header {
-  background-color: var(--fdTable_Group_Header_Background);
-}
-
-.center {
+/* Empty state message inside the table (ui5-table noDataText area) */
+.empty-table-msg {
   text-align: center;
+  color: var(--sapNeutralTextColor);
+  padding: 0.75rem;
+  margin: 0;
+  border: 1px solid var(--sapList_BorderColor, #e4e4e4);
+  border-top: none;
+}
+
+/* Original "Invite" / "Add" group rows */
+/* Original thumbnail cell: the 48px avatar fills the 48px row without vertical padding. */
+.add-table ui5-table-row:not(.group-header) ui5-table-cell:first-child {
+  padding-block: 0;
+}
+
+ui5-table-row.group-header {
+  background-color: var(--sapList_TableGroupHeaderBackground);
+}
+
+/* Original fd-list user info: title on top, byline below, list-item paddings */
+.user-info {
+  display: flex;
+  flex-direction: column;
+  padding: 0 1rem;
+  color: var(--sapList_TextColor);
+}
+
+.member-info {
+  align-self: flex-start;
+  min-height: 4rem;
+  padding-top: 0.5rem;
 }

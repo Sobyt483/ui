@@ -1,52 +1,40 @@
 @if (user(); as user) {
   <app-dashboard [header]="header" [showEditButton]="false">
-    <fd-facet-group>
-      <fd-facet type="image">
+    <div class="user-header">
+      <div class="avatar-section">
         <iam-avatar size="l" [user]="user" />
-      </fd-facet>
-
-      <fd-facet type="custom">
+      </div>
+      <div class="user-info">
         <div class="user-name" data-testid="app-user-header-name">
           {{ getFirstLastNameOrUserId(user) }}
         </div>
-        <div>
-          <span>
-            <fdp-button
-              buttonType="transparent"
+        <div class="contact-links">
+          <span>{{ getUserContactsHeaderText() }}</span>
+          <div>
+            <ui5-button
               data-testid="app-user-header-chat-button"
-              fdCompact
-              glyph="post"
-              name="chat-button"
+              design="Transparent"
+              icon="post"
               title="Start a chat"
               (click)="chatWithUserViaTeams(user.email)"
             />
-            <fdp-button
-              buttonType="transparent"
+            <ui5-button
               data-testid="app-user-header-email-button"
-              fdCompact
-              glyph="email"
-              name="email-button"
+              design="Transparent"
+              icon="email"
               title="Send email"
               (click)="emailUser(user.email)"
             />
-            <fdp-button
-              buttonType="transparent"
+            <ui5-button
               data-testid="app-user-header-call-button"
-              fdCompact
-              glyph="call"
-              name="call-button"
+              design="Transparent"
+              icon="call"
               title="Start an audio call"
               (click)="callUserViaTeams(user.email)"
             />
-          </span>
+          </div>
         </div>
-      </fd-facet>
-
-      <fd-facet facetTitle="" type="form">
-        <fd-facet-content>
-          <fd-text [text]="getUserContactsHeaderText()" />
-        </fd-facet-content>
-      </fd-facet>
-    </fd-facet-group>
+      </div>
+    </div>
   </app-dashboard>
 }

@@ -1,10 +1,10 @@
+import { RoleSelectionChangeEvent } from '../members-page/members-page.component';
 import {
   AddMemberDialogComponent,
   DropDownValue,
 } from './add-member-dialog.component';
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MultiComboboxSelectionChangeEvent } from '@fundamental-ngx/core';
 import {
   LuigiClient,
   Member,
@@ -113,10 +113,13 @@ describe('AddMemberDialogComponent', () => {
         user: mockUser,
         roles: [mockRoles[1]],
       } as Member;
-      const event = {
+      const event: RoleSelectionChangeEvent = {
         selectedItems: [mockRoles[0], mockRoles[2]],
-        source: { setValue: vi.fn() },
-      } as unknown as MultiComboboxSelectionChangeEvent;
+        source: {
+          selectedItems: [mockRoles[0], mockRoles[2]],
+          setValue: vi.fn(),
+        },
+      };
 
       component.onRoleChange(event, potentialMember);
 
@@ -128,10 +131,10 @@ describe('AddMemberDialogComponent', () => {
         user: mockUser,
         roles: [mockRoles[1]],
       } as Member;
-      const event = {
+      const event: RoleSelectionChangeEvent = {
         selectedItems: [],
-        source: { setValue: vi.fn() },
-      } as unknown as MultiComboboxSelectionChangeEvent;
+        source: { selectedItems: [], setValue: vi.fn() },
+      };
 
       component.onRoleChange(event, potentialMember);
 
@@ -539,6 +542,100 @@ describe('AddMemberDialogComponent', () => {
 
       expect(component.selectedMembers).toHaveLength(0);
       expect(component.selectedInvitees).toHaveLength(0);
+    });
+  });
+
+  describe('suggestions', () => {
+    const input = () => ({ value: '' }) as HTMLInputElement;
+
+    beforeEach(async () => {
+      await component.ngOnInit();
+      component.dropDownValues = [
+        { user: mockUser },
+        { email: 'new@example.com' },
+        { noData: true },
+      ];
+    });
+
+    it('should build the suggestion text for each value type', () => {
+      expect(component.getSuggestionText({ user: mockUser })).toBe('John Doe');
+      expect(component.getSuggestionText({ email: 'a@b.c' })).toBe(
+        'Invite a@b.c',
+      );
+      expect(component.getSuggestionText({ noData: true })).toBe(
+        'No user found',
+      );
+    });
+
+    it('should show the users-found count like the original combobox', () => {
+      component.filteredUsersCollectionLength = 1;
+      expect(component.suggestionHeaderText).toBe('1 user found');
+
+      component.filteredUsersCollectionLength = 2;
+      expect(component.suggestionHeaderText).toBe('2 users found');
+    });
+
+    it('should remember the previewed item and forget it for null', () => {
+      const item = document.createElement('div');
+      item.dataset['idx'] = '1';
+
+      component.onSuggestionPreview(item);
+      expect(component.previewedSuggestionIdx).toBe(1);
+
+      component.onSuggestionPreview(null);
+      expect(component.previewedSuggestionIdx).toBeUndefined();
+    });
+
+    it('should add the previewed item when UI5 accepts it and clear the input', () => {
+      vi.useFakeTimers();
+      const el = input();
+      el.value = 'Invite new@example.com';
+      component.previewedSuggestionIdx = 1;
+
+      component.onSuggestionAccepted(el);
+      vi.runAllTimers();
+
+      expect(component.selectedInvitees).toHaveLength(1);
+      expect(component.previewedSuggestionIdx).toBeUndefined();
+      expect(el.value).toBe('');
+      vi.useRealTimers();
+    });
+
+    it('should not add anything when the input text does not match the previewed item', () => {
+      const el = input();
+      el.value = 'typed manually';
+      component.previewedSuggestionIdx = 0;
+
+      component.onSuggestionAccepted(el);
+
+      expect(component.selectedMembers).toHaveLength(0);
+      expect(el.value).toBe('typed manually');
+    });
+
+    it('should size the User/Role columns by content once rows exist', () => {
+      expect(component.hasRows).toBe(false);
+
+      component.selectedInvitees = [
+        { user: { email: 'a@b.c', userId: '' } as User, roles: [] } as Member,
+      ];
+      const short = component.columnWidths;
+      component.selectedMembers = [mockMember];
+      const long = component.columnWidths;
+
+      expect(component.hasRows).toBe(true);
+      expect(short.user).toMatch(/^calc\(\(100% - 135px\) \* 0\.\d+\)$/);
+      expect(parseFloat(long.user.split('* ')[1])).toBeGreaterThan(
+        parseFloat(short.user.split('* ')[1]),
+      );
+    });
+
+    it('should not add anything without a previewed item', () => {
+      const el = input();
+      el.value = 'John Doe';
+
+      component.onSuggestionAccepted(el);
+
+      expect(component.selectedMembers).toHaveLength(0);
     });
   });
 

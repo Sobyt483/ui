@@ -1,38 +1,41 @@
-import { StatusInfo, StatusItem } from '../../models';
+import { ObjectStatusType, StatusInfo, StatusItem } from '../../models';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { FundamentalNgxCoreModule } from '@fundamental-ngx/core';
-import {
-  BarComponent,
-  BarElementDirective,
-  BarLeftDirective,
-  ButtonBarComponent,
-} from '@fundamental-ngx/core/bar';
-import {
-  ObjectStatus,
-  ObjectStatusComponent,
-} from '@fundamental-ngx/core/object-status';
-import {
-  PopoverBodyHeaderDirective,
-  PopoverComponent,
-  PopoverControlComponent,
-} from '@fundamental-ngx/core/popover';
-import { TitleComponent } from '@fundamental-ngx/core/title';
-import { FundamentalNgxPlatformModule } from '@fundamental-ngx/platform';
+import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
+import { Icon } from '@fundamental-ngx/ui5-webcomponents/icon';
+import { List } from '@fundamental-ngx/ui5-webcomponents/list';
+import { ListItemStandard } from '@fundamental-ngx/ui5-webcomponents/list-item-standard';
+import { ResponsivePopover } from '@fundamental-ngx/ui5-webcomponents/responsive-popover';
+import { Tag } from '@fundamental-ngx/ui5-webcomponents/tag';
+import { Title } from '@fundamental-ngx/ui5-webcomponents/title';
+
+/** Maps our internal status type to UI5 Tag design values. */
+function toTagDesign(
+  status: ObjectStatusType | undefined,
+): 'Positive' | 'Negative' | 'Critical' | 'Information' | 'Neutral' {
+  switch (status) {
+    case 'positive':
+      return 'Positive';
+    case 'negative':
+      return 'Negative';
+    case 'critical':
+      return 'Critical';
+    case 'information':
+      return 'Information';
+    default:
+      return 'Neutral';
+  }
+}
 
 @Component({
   selector: 'app-status-info-popover',
   imports: [
-    PopoverComponent,
-    PopoverControlComponent,
-    PopoverBodyHeaderDirective,
-    BarComponent,
-    ButtonBarComponent,
-    BarElementDirective,
-    BarLeftDirective,
-    TitleComponent,
-    ObjectStatusComponent,
-    FundamentalNgxCoreModule,
-    FundamentalNgxPlatformModule,
+    ResponsivePopover,
+    Tag,
+    Icon,
+    List,
+    ListItemStandard,
+    Button,
+    Title,
   ],
   standalone: true,
   templateUrl: './status-info-popover.component.html',
@@ -42,6 +45,7 @@ import { FundamentalNgxPlatformModule } from '@fundamental-ngx/platform';
 export class StatusInfoPopoverComponent {
   selectedItem: StatusItem | null = null;
   protected statusInformation!: StatusInfo;
+  protected opener = 'status-info-popover-opener';
 
   /**
    * Sets the status information and determines the selected item.
@@ -58,21 +62,22 @@ export class StatusInfoPopoverComponent {
         : null;
   }
 
+  get tagDesign():
+    'Positive' | 'Negative' | 'Critical' | 'Information' | 'Neutral' {
+    return toTagDesign(
+      this.statusInformation.status ?? this.statusInformation.items[0]?.status,
+    );
+  }
+
   get glyph(): string {
     return (
       this.statusInformation.glyph || this.statusInformation.items[0]?.glyph
     );
   }
 
-  get status(): ObjectStatus {
-    return (
-      this.statusInformation.status || this.statusInformation.items[0]?.status
-    );
-  }
-
   get label(): string {
     const { label, items } = this.statusInformation;
-    return label ? `${label} (${items.length})` : items[0]?.header;
+    return label ? `${label} (${items.length})` : (items[0]?.header ?? '');
   }
 
   selectItem(item: StatusItem): void {
@@ -82,4 +87,6 @@ export class StatusInfoPopoverComponent {
   showItemList(): void {
     this.selectedItem = null;
   }
+
+  protected toTagDesign = toTagDesign;
 }

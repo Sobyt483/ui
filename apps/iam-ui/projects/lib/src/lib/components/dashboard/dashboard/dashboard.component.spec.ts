@@ -53,7 +53,7 @@ describe('DashboardComponent', () => {
 
       // then
       expect(component.sidebarEnabled).toBeFalsy();
-      expect(component.layout).toEqual('OneColumnStartFullScreen');
+      expect(component.layout).toEqual('OneColumn');
     });
   });
 
@@ -70,7 +70,7 @@ describe('DashboardComponent', () => {
       expect(component.layout).toEqual(layout);
     });
 
-    it('should set layout to OneColumnStartFullScreen if the value is TwoColumnsMidExpanded', function () {
+    it('should set layout to OneColumn if the value is TwoColumnsMidExpanded', function () {
       // given
       component.layout = 'ThreeColumnsStartMinimized';
       const layout = 'TwoColumnsMidExpanded';
@@ -79,7 +79,7 @@ describe('DashboardComponent', () => {
       component.layoutChange(layout);
 
       // then
-      expect(component.layout).toEqual('OneColumnStartFullScreen');
+      expect(component.layout).toEqual('OneColumn');
     });
 
     it('should set layout to TwoColumnsStartExpanded', function () {
@@ -87,7 +87,7 @@ describe('DashboardComponent', () => {
       component.closeSidebar();
 
       // then
-      expect(component.layout).toEqual('OneColumnStartFullScreen');
+      expect(component.layout).toEqual('OneColumn');
     });
   });
 

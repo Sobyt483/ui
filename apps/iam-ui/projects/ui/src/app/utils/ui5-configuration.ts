@@ -1,0 +1,30 @@
+// Side-effect imports that register UI5 icons and illustrations used across the ui project.
+// Standard illustrations
+import '@ui5/webcomponents-fiori/dist/illustrations/NoSearchResults.js';
+import '@ui5/webcomponents-fiori/dist/illustrations/tnt/Avatar.js';
+import '@ui5/webcomponents-fiori/dist/illustrations/tnt/NoApplications.js';
+// TNT illustrations used in members-page and dashboard-list
+import '@ui5/webcomponents-fiori/dist/illustrations/tnt/Teams.js';
+import '@ui5/webcomponents-fiori/dist/illustrations/tnt/UnsuccessfulAuth.js';
+import '@ui5/webcomponents-icons/dist/call.js';
+import '@ui5/webcomponents-icons/dist/close-command-field.js';
+import '@ui5/webcomponents-icons/dist/decline.js';
+import '@ui5/webcomponents-icons/dist/edit.js';
+import '@ui5/webcomponents-icons/dist/email.js';
+import '@ui5/webcomponents-icons/dist/employee.js';
+import '@ui5/webcomponents-icons/dist/group.js';
+import '@ui5/webcomponents-icons/dist/inspect.js';
+import '@ui5/webcomponents-icons/dist/navigation-left-arrow.js';
+import '@ui5/webcomponents-icons/dist/navigation-right-arrow.js';
+import '@ui5/webcomponents-icons/dist/open-command-field.js';
+import '@ui5/webcomponents-icons/dist/paper-plane.js';
+import '@ui5/webcomponents-icons/dist/person-placeholder.js';
+import '@ui5/webcomponents-icons/dist/post.js';
+import '@ui5/webcomponents-icons/dist/search.js';
+import '@ui5/webcomponents-icons/dist/slim-arrow-down.js';
+import '@ui5/webcomponents-icons/dist/slim-arrow-right.js';
+import '@ui5/webcomponents-icons/dist/sort-ascending.js';
+import '@ui5/webcomponents-icons/dist/sort-descending.js';
+import '@ui5/webcomponents-icons/dist/sys-cancel.js';
+import '@ui5/webcomponents-icons/dist/video.js';
+import '@ui5/webcomponents-icons/dist/visits.js';

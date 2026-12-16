@@ -7,14 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import {
-  FacetComponent,
-  FacetContentComponent,
-  FacetGroupComponent,
-} from '@fundamental-ngx/core';
-import { ContentDensityDirective } from '@fundamental-ngx/core/content-density';
-import { TextComponent } from '@fundamental-ngx/core/text';
-import { ButtonComponent } from '@fundamental-ngx/platform/button';
+import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
 import { LuigiClient } from '@luigi-project/client/luigi-element';
 import {
   AvatarComponent,
@@ -29,16 +22,7 @@ import {
 
 @Component({
   selector: 'app-user-overview-header',
-  imports: [
-    FacetGroupComponent,
-    FacetComponent,
-    AvatarComponent,
-    ButtonComponent,
-    ContentDensityDirective,
-    FacetContentComponent,
-    TextComponent,
-    DashboardComponent,
-  ],
+  imports: [AvatarComponent, Button, DashboardComponent],
   templateUrl: './user-overview-header.component.html',
   styleUrl: './user-overview-header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

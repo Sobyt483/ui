@@ -3,7 +3,10 @@ import {
   ConfirmationDialogDecision,
   ConfirmationService,
 } from '../../services/notification/confirmation.service';
-import { MembersPageComponent } from './members-page.component';
+import {
+  MembersPageComponent,
+  RoleSelectionChangeEvent,
+} from './members-page.component';
 import {
   ERROR_CHANGING_MEMBERS_ROLE,
   ERROR_MUST_HAVE_AT_LEAST_ONE_OWNER,
@@ -12,7 +15,6 @@ import {
 } from './string-variables';
 import { TestBed } from '@angular/core/testing';
 import { CombinedGraphQLErrors } from '@apollo/client';
-import { MultiComboboxSelectionChangeEvent } from '@fundamental-ngx/core';
 import {
   ClaimEntityService,
   IamLuigiContextService,
@@ -22,8 +24,10 @@ import {
   NotificationService,
   Role,
   RoutingService,
+  SortDirection,
   User,
   UserConnection,
+  UserSortField,
 } from '@platform-mesh/iam-lib';
 import { Observable, of, throwError } from 'rxjs';
 import { MockedObject } from 'vitest';
@@ -281,14 +285,13 @@ describe('MembersPageComponent', () => {
   });
 
   describe('saveMember', () => {
-    const makeEvent = (selectedItems: Role[]) =>
-      ({
+    const makeEvent = (selectedItems: Role[]): RoleSelectionChangeEvent => ({
+      selectedItems,
+      source: {
         selectedItems,
-        source: {
-          selectedItems,
-          setValue: vi.fn(),
-        } as unknown as MultiComboboxSelectionChangeEvent['source'],
-      }) as MultiComboboxSelectionChangeEvent;
+        setValue: vi.fn(),
+      },
+    });
 
     beforeEach(() => {
       component['lockView'] = false;
@@ -477,6 +480,63 @@ describe('MembersPageComponent', () => {
       const spy = vi.spyOn(component, 'readMembers');
       component.newPageClicked(3);
       expect(component.currentPage).toBe(3);
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('pageButtons', () => {
+    const buttonsFor = (totalItems: number, currentPage: number) => {
+      component.totalItems.set(totalItems);
+      component.itemsPerPage = 10;
+      component.currentPage = currentPage;
+      return component.pageButtons;
+    };
+
+    it('lists every page when there are at most 9', () => {
+      expect(buttonsFor(50, 1)).toEqual([1, 2, 3, 4, 5]);
+    });
+
+    it('collapses the end near the first page', () => {
+      expect(buttonsFor(200, 1)).toEqual([1, 2, 3, 4, 5, 6, 7, 'ellipsis', 20]);
+    });
+
+    it('collapses the start near the last page', () => {
+      expect(buttonsFor(200, 20)).toEqual([
+        1,
+        'ellipsis',
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+      ]);
+    });
+
+    it('collapses both sides in the middle', () => {
+      expect(buttonsFor(200, 10)).toEqual([
+        1,
+        'ellipsis',
+        8,
+        9,
+        10,
+        11,
+        12,
+        'ellipsis',
+        20,
+      ]);
+    });
+  });
+
+  describe('sortChange', () => {
+    it('sorts by userId descending and reloads members', () => {
+      const spy = vi.spyOn(component, 'readMembers');
+      component.sortChange();
+      expect(component.sortBy).toEqual({
+        field: UserSortField.userId,
+        direction: SortDirection.desc,
+      });
       expect(spy).toHaveBeenCalled();
     });
   });

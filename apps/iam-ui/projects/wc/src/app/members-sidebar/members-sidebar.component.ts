@@ -1,4 +1,3 @@
-import { AsyncPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -8,22 +7,8 @@ import {
   ViewEncapsulation,
   inject,
 } from '@angular/core';
-import {
-  AvatarGroupComponent,
-  AvatarGroupItemDirective,
-} from '@fundamental-ngx/core';
-import { AvatarComponent } from '@fundamental-ngx/core/avatar';
-import { LinkComponent } from '@fundamental-ngx/core/link';
-import {
-  QuickViewComponent,
-  QuickViewGroupComponent,
-  QuickViewGroupItemComponent,
-  QuickViewGroupItemContentComponent,
-  QuickViewGroupItemLabelComponent,
-  QuickViewGroupTitleComponent,
-  QuickViewSubheaderComponent,
-  QuickViewSubheaderTitleComponent,
-} from '@fundamental-ngx/core/quick-view';
+import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
+import { AvatarGroup } from '@fundamental-ngx/ui5-webcomponents/avatar-group';
 import { LuigiClient } from '@luigi-project/client/luigi-element';
 import {
   AvatarProviderService,
@@ -41,21 +26,10 @@ import { map } from 'rxjs';
 @Component({
   selector: 'app-members-sidebar-component',
   imports: [
-    AvatarGroupComponent,
-    AvatarGroupItemDirective,
-    AvatarComponent,
-    QuickViewComponent,
-    QuickViewSubheaderComponent,
+    Avatar,
+    AvatarGroup,
     IAMAvatarComponent,
-    QuickViewSubheaderTitleComponent,
-    QuickViewGroupComponent,
-    QuickViewGroupTitleComponent,
-    QuickViewGroupItemComponent,
-    QuickViewGroupItemLabelComponent,
-    QuickViewGroupItemContentComponent,
-    LinkComponent,
     DashboardSidebarItemComponent,
-    AsyncPipe,
   ],
   templateUrl: './members-sidebar.component.html',
   styleUrl: './members-sidebar.component.scss',
@@ -66,8 +40,8 @@ export class MembersSidebarComponent implements OnInit {
   private iamLuigiContextService = inject(IamLuigiContextService);
   private memberService = inject(MemberService);
   private cdr = inject(ChangeDetectorRef);
-
   private avatarProviderService = inject(AvatarProviderService);
+
   rolesAllowedForEdit = [RolesTechnicalName.OWNER];
   members: User[] = [];
   loading = true;
@@ -111,10 +85,9 @@ export class MembersSidebarComponent implements OnInit {
       });
   }
 
-  public getUserAvatarImgUrl(user: User): Promise<string | undefined> {
-    return this.avatarProviderService.getAvatarImageUrl(
-      user,
-      this.ctx?.portalContext.avatarImgUrl,
-    );
+  getInitials(user: User): string {
+    const first = user.firstName?.[0]?.toUpperCase() ?? '';
+    const last = user.lastName?.[0]?.toUpperCase() ?? '';
+    return first + last || user.userId?.slice(0, 2).toUpperCase() || '?';
   }
 }

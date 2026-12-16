@@ -1,10 +1,8 @@
 import { LuigiClient } from './luigi-client.service';
-import { LuigiDialogUtil } from './luigi-dialog-util.service';
+import { DialogLike, LuigiDialogUtil } from './luigi-dialog-util.service';
 import { TestBed } from '@angular/core/testing';
-import { DialogRef } from '@fundamental-ngx/core/dialog';
 import { MockProvider } from 'ng-mocks';
 import { Subject } from 'rxjs';
-import { mock } from 'vitest-mock-extended';
 
 describe('LuigiDialogUtil', () => {
   let luigiDialogUtil: LuigiDialogUtil;
@@ -27,9 +25,8 @@ describe('LuigiDialogUtil', () => {
   });
 
   it('should manage luigi backdrops', async () => {
-    const dialogRef: DialogRef = mock<DialogRef>();
-    const afterClosed = new Subject();
-    dialogRef.afterClosed = afterClosed;
+    const afterClosed = new Subject<unknown>();
+    const dialogRef: DialogLike = { afterClosed };
 
     const dialogOpened = vi.fn();
     const dialogClosed = vi.fn();

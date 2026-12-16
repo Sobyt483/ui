@@ -1,8 +1,12 @@
-import { ObjectStatus } from '@fundamental-ngx/core/object-status';
+/**
+ * Object status types that map to UI5 Tag design values.
+ */
+export type ObjectStatusType =
+  'positive' | 'negative' | 'critical' | 'information' | 'none';
 
 export interface StatusInfo {
   label?: string;
-  status?: ObjectStatus;
+  status?: ObjectStatusType;
   glyph?: string;
   items: StatusItem[];
 }
@@ -10,6 +14,6 @@ export interface StatusInfo {
 export interface StatusItem {
   header: string;
   content: string;
-  status: ObjectStatus;
+  status: ObjectStatusType;
   glyph: string;
 }
