@@ -61,7 +61,7 @@ describe('DashboardComponent', () => {
     it('should set layout to the provided value if the value is not TwoColumnsMidExpanded', function () {
       // given
       component.layout = 'TwoColumnsStartExpanded';
-      const layout = 'ThreeColumnsStartMinimized';
+      const layout = 'ThreeColumnsMidExpanded';
 
       // when
       component.layoutChange(layout);
@@ -72,7 +72,7 @@ describe('DashboardComponent', () => {
 
     it('should set layout to OneColumn if the value is TwoColumnsMidExpanded', function () {
       // given
-      component.layout = 'ThreeColumnsStartMinimized';
+      component.layout = 'ThreeColumnsMidExpanded';
       const layout = 'TwoColumnsMidExpanded';
 
       // when

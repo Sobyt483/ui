@@ -27,9 +27,10 @@ import { Tag } from '@fundamental-ngx/ui5-webcomponents/tag';
 import { Title } from '@fundamental-ngx/ui5-webcomponents/title';
 import { Toolbar } from '@fundamental-ngx/ui5-webcomponents/toolbar';
 import { ToolbarButton } from '@fundamental-ngx/ui5-webcomponents/toolbar-button';
+import type FCLLayoutType from '@ui5/webcomponents-fiori/dist/types/FCLLayout.js';
 
-/** Layout string values for the UI5 FlexibleColumnLayout. */
-type FCLLayout = string;
+/** Layout values of the UI5 FlexibleColumnLayout. */
+type FCLLayout = `${FCLLayoutType}`;
 
 @Component({
   selector: 'app-dashboard',
