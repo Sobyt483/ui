@@ -41,6 +41,8 @@
               @if (header.keyInfo) {
                 <ui5-tag
                   data-testid="app-page-header-key-info"
+                  [colorScheme]="header.keyInfo.color?.toString()"
+                  [design]="header.keyInfo.color ? 'Set2' : 'Neutral'"
                   [title]="header.keyInfo.text"
                 >
                   {{ header.keyInfo.text }}
