@@ -7,9 +7,8 @@ import { filter, map } from 'rxjs';
 export const THEME_QUERY_PARAM = 'sap-theme';
 
 /**
- * Applies the UI5 theme from the `sap-theme` URL parameter, like the former
- * fundamental-ngx `ThemingService` did. UI5 reads URL parameters itself only when
- * the first component boots, after the hash router has already dropped the query,
+ * Applies the UI5 theme from the `sap-theme` URL parameter. UI5 reads URL
+ * parameters itself only when the first component boots, after the hash router has already dropped the query,
  * so the theme is read here at startup and then followed through route query params.
  */
 @Injectable({ providedIn: 'root' })

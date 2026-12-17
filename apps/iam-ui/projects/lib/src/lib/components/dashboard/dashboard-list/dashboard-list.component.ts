@@ -1,7 +1,6 @@
 import { AvatarComponent as IAMAvatarComponent } from '../../avatar';
 import { ListItem } from './models/list-item';
 import { SvgConfigType } from './models/svg-config-type';
-import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,7 +10,6 @@ import {
 } from '@angular/core';
 import { IllustratedMessage } from '@fundamental-ngx/ui5-webcomponents-fiori';
 import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
-import { BusyIndicator } from '@fundamental-ngx/ui5-webcomponents/busy-indicator';
 import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
 import { Icon } from '@fundamental-ngx/ui5-webcomponents/icon';
 import { List } from '@fundamental-ngx/ui5-webcomponents/list';
@@ -34,12 +32,9 @@ function toIllustrationName(type: SvgConfigType): string {
     Icon,
     IllustratedMessage,
     Button,
-    BusyIndicator,
-    NgTemplateOutlet,
   ],
   standalone: true,
   templateUrl: './dashboard-list.component.html',
-  styleUrl: './dashboard-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardListComponent {
@@ -81,8 +76,7 @@ export class DashboardListComponent {
   /**
    * SVG configuration type to pick the appropriate illustration.
    */
-  // eslint-disable-next-line @angular-eslint/no-input-rename
-  @Input({ required: true, alias: 'svgConfigType' })
+  @Input({ required: true })
   svgConfigType!: SvgConfigType;
 
   /**

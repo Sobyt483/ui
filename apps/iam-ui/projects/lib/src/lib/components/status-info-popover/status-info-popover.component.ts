@@ -21,7 +21,6 @@ import { Title } from '@fundamental-ngx/ui5-webcomponents/title';
   ],
   standalone: true,
   templateUrl: './status-info-popover.component.html',
-  styleUrl: './status-info-popover.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusInfoPopoverComponent {

@@ -20,8 +20,6 @@ import {
   DynamicPageTitle,
   FlexibleColumnLayout,
 } from '@fundamental-ngx/ui5-webcomponents-fiori';
-import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
-import { Icon } from '@fundamental-ngx/ui5-webcomponents/icon';
 import { Menu } from '@fundamental-ngx/ui5-webcomponents/menu';
 import { MenuItem } from '@fundamental-ngx/ui5-webcomponents/menu-item';
 import { SplitButton } from '@fundamental-ngx/ui5-webcomponents/split-button';
@@ -44,11 +42,9 @@ type FCLLayout = string;
     Tag,
     Toolbar,
     ToolbarButton,
-    Button,
     SplitButton,
     Menu,
     MenuItem,
-    Icon,
     DashboardGridComponent,
     AsyncPipe,
     StatusInfoPopoverComponent,
@@ -121,8 +117,8 @@ export class DashboardComponent implements OnInit {
   }
 
   /**
-   * Set the wanted layout unless it is TwoColumnsMidExpanded.
-   * "TwoColumnsMidExpanded" collapses the sidebar when the separator is dragged.
+   * Applies the requested layout. TwoColumnsMidExpanded (dragging the separator
+   * or "Hide Info Panel") collapses the sidebar to OneColumn.
    */
   layoutChange(layout: FCLLayout) {
     if (layout === 'TwoColumnsMidExpanded') {

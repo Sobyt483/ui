@@ -9,7 +9,6 @@ import {
   ERROR_MUST_HAVE_AT_LEAST_ONE_ROLE,
   SUCCESS_CHANGING_MEMBERS_ROLE,
 } from './string-variables';
-import { CdkScrollable } from '@angular/cdk/scrolling';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -81,7 +80,6 @@ export interface RoleSelectionChangeEvent {
 @Component({
   selector: 'app-members-page',
   imports: [
-    CdkScrollable,
     DynamicPage,
     DynamicPageTitle,
     DynamicPageHeader,
@@ -138,7 +136,6 @@ export class MembersPageComponent implements OnInit {
     field: UserSortField.lastName,
     direction: SortDirection.asc,
   };
-  initialSortOrder = [this.sortBy];
   userSortMenuOpen = signal(false);
   itemsPerPage = 10;
   currentPage = 1;
@@ -159,7 +156,7 @@ export class MembersPageComponent implements OnInit {
     return Math.max(1, Math.ceil(this.totalItems() / this.itemsPerPage));
   }
 
-  /** Page buttons for the pager: at most 9 slots, `'ellipsis'` marks a gap (same as openMFP declarative-table). */
+  /** Page buttons for the pager: at most 9 slots, `'ellipsis'` marks a gap. */
   get pageButtons(): (number | 'ellipsis')[] {
     const total = this.totalPages;
     const current = this.currentPage;
@@ -232,11 +229,7 @@ export class MembersPageComponent implements OnInit {
     return `${userName}${postFix}`;
   }
 
-  isRoleSelected(member: Member, role: Role): boolean {
-    return member.roles.some((r) => r.id === role.id);
-  }
-
-  /** Returns the array of role IDs currently assigned to a member — used to drive `[selectedValues]` on the combobox. */
+  /** Role IDs assigned to the member, for the combobox `[selectedValues]`. */
   getSelectedRoleValues(member: Member): string[] {
     return member.roles.map((r) => r.id);
   }
@@ -553,7 +546,7 @@ export class MembersPageComponent implements OnInit {
     this.readMembers();
   }
 
-  /** Same behaviour as the original fdp-table sortable User column (both menu items). */
+  // TODO: both sort menu items sort by userId desc; the selected direction is ignored.
   sortChange(): void {
     this.sortBy = {
       field: UserSortField.userId,
@@ -568,13 +561,5 @@ export class MembersPageComponent implements OnInit {
 
   isFilterRoleSelected(role: Role): boolean {
     return this.selectedFilterRoleIds.includes(role.id);
-  }
-
-  selectedRoles(member: Member): Role[] {
-    return (
-      this.rolesForEntity().filter((r) =>
-        member.roles.map((mr) => mr.id).includes(r.id),
-      ) || []
-    );
   }
 }

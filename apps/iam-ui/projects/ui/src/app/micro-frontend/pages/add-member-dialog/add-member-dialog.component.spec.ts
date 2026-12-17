@@ -557,7 +557,7 @@ describe('AddMemberDialogComponent', () => {
       );
     });
 
-    it('should show the users-found count like the original combobox', () => {
+    it('should show the users-found count in the suggestion header', () => {
       component.filteredUsersCollectionLength = 1;
       expect(component.suggestionHeaderText).toBe('1 user found');
 

@@ -1,13 +1,11 @@
-// Side-effect imports that register UI5 icons and illustrations used across the ui project,
-// plus the `json-imports/Themes.js` of theming/main/fiori: only sap_horizon is built in, and
-// these register every other theme (lazy-loaded per theme) so `sap-theme` can switch it.
+// Side-effect imports that register the UI5 icons and illustrations used in the ui project, and the
+// `json-imports/Themes.js` of theming/main/fiori: only sap_horizon is built in, these register every
+// other theme (lazy-loaded) so `sap-theme` can switch it.
 import { ignoreCustomElements } from '@ui5/webcomponents-base/dist/IgnoreCustomElements.js';
 import '@ui5/webcomponents-fiori/dist/generated/json-imports/Themes.js';
-// Standard illustrations
 import '@ui5/webcomponents-fiori/dist/illustrations/NoSearchResults.js';
 import '@ui5/webcomponents-fiori/dist/illustrations/tnt/Avatar.js';
 import '@ui5/webcomponents-fiori/dist/illustrations/tnt/NoApplications.js';
-// TNT illustrations used in members-page and dashboard-list
 import '@ui5/webcomponents-fiori/dist/illustrations/tnt/Teams.js';
 import '@ui5/webcomponents-fiori/dist/illustrations/tnt/UnsuccessfulAuth.js';
 import '@ui5/webcomponents-icons/dist/call.js';
@@ -15,7 +13,6 @@ import '@ui5/webcomponents-icons/dist/close-command-field.js';
 import '@ui5/webcomponents-icons/dist/decline.js';
 import '@ui5/webcomponents-icons/dist/edit.js';
 import '@ui5/webcomponents-icons/dist/email.js';
-import '@ui5/webcomponents-icons/dist/employee.js';
 import '@ui5/webcomponents-icons/dist/group.js';
 import '@ui5/webcomponents-icons/dist/inspect.js';
 import '@ui5/webcomponents-icons/dist/navigation-left-arrow.js';

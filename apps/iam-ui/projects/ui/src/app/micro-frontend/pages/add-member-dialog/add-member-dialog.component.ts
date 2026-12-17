@@ -1,6 +1,5 @@
 import { RoleSelectionChangeEvent } from '../members-page/members-page.component';
 import { ERROR_MUST_HAVE_AT_LEAST_ONE_ROLE } from '../members-page/string-variables';
-import { CdkScrollable } from '@angular/cdk/scrolling';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -44,7 +43,6 @@ export const MAX_USERS_SHOWN = 5;
 @Component({
   selector: 'app-add-member-dialog',
   imports: [
-    CdkScrollable,
     NgTemplateOutlet,
     IAMAvatarComponent,
     Label,
@@ -88,10 +86,7 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
   noDataText = $localize`:No new members added yet|text when no members are selected to be added:No new members added yet`;
   private subscriptions = new Subscription();
 
-  /**
-   * Returns the "N users found" header text shown above the suggestion list,
-   * matching the original fd-combobox behaviour.
-   */
+  /** "N user(s) found" header text shown above the suggestion list. */
   get suggestionHeaderText(): string {
     const count = this.filteredUsersCollectionLength ?? 0;
     return count > 1 ? `${count} users found` : `${count} user found`;
@@ -146,10 +141,6 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
       );
       event.source.setValue(potentialMember.roles);
     }
-  }
-
-  isRoleSelected(member: Member, role: Role): boolean {
-    return member.roles.some((r) => r.id === role.id);
   }
 
   getSelectedRoleValues(member: Member): string[] {
@@ -335,9 +326,8 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * UI5 fires "change" when a suggestion is accepted (click or Enter). Add the
-   * previewed item like the original combobox did and clear the text UI5 wrote
-   * into the input. UI5 picks up a value changed in the change handler, so the
+   * UI5 fires "change" when a suggestion is accepted (click or Enter). Adds the
+   * previewed item and clears the text UI5 wrote into the input. UI5 picks up a value changed in the change handler, so the
    * next accepted suggestion with the same text fires "change" again.
    */
   onSuggestionAccepted(input: HTMLInputElement): void {
@@ -384,18 +374,5 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
       return `Invite ${value.email}`;
     }
     return 'No user found';
-  }
-
-  getSuggestionDescription(value: DropDownValue): string {
-    if ('user' in value) {
-      return value.user.userId || '';
-    }
-    return '';
-  }
-
-  getSuggestionIcon(value: DropDownValue): string {
-    if ('email' in value) return 'paper-plane';
-    if ('user' in value) return 'employee';
-    return '';
   }
 }

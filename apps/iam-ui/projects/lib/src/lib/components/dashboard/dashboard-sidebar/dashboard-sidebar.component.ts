@@ -8,23 +8,14 @@ import {
 } from '@angular/core';
 import {
   DynamicPage,
-  DynamicPageHeader,
   DynamicPageTitle,
 } from '@fundamental-ngx/ui5-webcomponents-fiori';
-import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
 import { Toolbar } from '@fundamental-ngx/ui5-webcomponents/toolbar';
 import { ToolbarButton } from '@fundamental-ngx/ui5-webcomponents/toolbar-button';
 
 @Component({
   selector: 'app-dashboard-sidebar',
-  imports: [
-    DynamicPage,
-    DynamicPageHeader,
-    DynamicPageTitle,
-    Toolbar,
-    ToolbarButton,
-    Button,
-  ],
+  imports: [DynamicPage, DynamicPageTitle, Toolbar, ToolbarButton],
   standalone: true,
   templateUrl: './dashboard-sidebar.component.html',
   styleUrl: './dashboard-sidebar.component.scss',

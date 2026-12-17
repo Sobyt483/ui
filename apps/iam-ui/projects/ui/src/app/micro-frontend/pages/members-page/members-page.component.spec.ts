@@ -193,13 +193,6 @@ describe('MembersPageComponent', () => {
     });
   });
 
-  describe('selectedRoles', () => {
-    it('returns roles from rolesForEntity matching member roles', () => {
-      const result = component.selectedRoles(mockMember);
-      expect(result).toEqual([mockRoles[0], mockRoles[1]]);
-    });
-  });
-
   describe('openRemoveMemberDialog', () => {
     it('calls removeRole for each role and refreshes on confirm', () => {
       let thenCallback:

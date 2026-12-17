@@ -1,5 +1,5 @@
 <div class="add-container">
-  <div cdkScrollable class="add-content">
+  <div class="add-content">
     <p class="add-description" i18n="description for the user search input">
       Enter the names or email addresses of the users you want to add to the
       {{ currentEntity }}.
@@ -110,7 +110,6 @@
       </ui5-suggestion-item-custom>
     </ng-template>
 
-    <!-- noDataText shown inside the table when no rows exist, matching original row -->
     <ui5-table class="add-table" [noDataText]="noDataText">
       <ui5-table-header-row slot="headerRow">
         <!-- Avatar column fits a size S avatar; User and Role share the rest equally (UI5 default). -->
@@ -235,7 +234,6 @@
     </ui5-table>
   </div>
 
-  <!-- Sticky footer bar matching original fd-dynamic-page-footer -->
   <div class="add-footer">
     <ui5-button
       data-testid="app-iam-member-add-dialog-add-button"

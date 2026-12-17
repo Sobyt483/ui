@@ -3,10 +3,10 @@ ui5-suggestion-item-custom {
   height: auto;
 }
 
-/* "N users found" header styled like the original fd-list information message. */
+/* "N users found" header, styled as an information bar. */
 ui5-suggestion-item-group::part(header) {
   height: 2rem;
-  /* 8px text inset like the original; the inner padding is only reachable through this private UI5 var */
+  /* 0.5rem text inset; the inner padding is only reachable through this private UI5 var */
   --_ui5_list_item_base_padding: 0 0.5rem;
   background: var(--sapInformationBackground);
   color: var(--sapTextColor);
@@ -21,7 +21,7 @@ ui5-suggestion-item-group::part(title) {
   font-weight: normal;
 }
 
-/* Suggestion content: 3rem rows with a 3rem thumbnail, like the original fd-combobox list. */
+/* Suggestion content: 3rem rows with a 3rem thumbnail. */
 .suggestion-row {
   display: flex;
   align-items: center;
@@ -29,7 +29,7 @@ ui5-suggestion-item-group::part(title) {
   height: 3rem;
 }
 
-/* Title and byline stacked at the top of the item, like the original list item. */
+/* Title and byline stacked at the top of the item. */
 .suggestion-text {
   display: flex;
   flex-direction: column;
@@ -53,7 +53,7 @@ ui5-suggestion-item-group::part(title) {
   justify-content: center;
 }
 
-/* Original invite thumbnail: transparent avatar with a paper-plane glyph. */
+/* Invite thumbnail: transparent avatar with a paper-plane glyph. */
 .invite-avatar {
   background: transparent;
   border: none;
@@ -65,7 +65,7 @@ ui5-suggestion-item-group::part(title) {
   height: 100%;
 }
 
-/* Match original modal background (sapBackgroundColor = light grey, not white) */
+/* Dialog background: sapBackgroundColor (light grey), not white */
 .add-container {
   display: flex;
   flex-direction: column;
@@ -73,21 +73,18 @@ ui5-suggestion-item-group::part(title) {
   background: var(--sapBackgroundColor);
 }
 
-/* Match original ~16px vertical + 32px horizontal padding on dialog content */
 .add-content {
   flex: 1;
   overflow-y: auto;
   padding: 1rem 2rem;
 }
 
-/* Match original: 14px intro text */
 .add-description {
   margin: 0 0 1rem;
   color: var(--sapTextColor);
   font-size: var(--sapFontSize);
 }
 
-/* Gap between the search input and the table, like the original dialog */
 .add-form-row {
   margin-bottom: 2rem;
 }
@@ -112,12 +109,11 @@ ui5-table-cell ui5-multi-combobox {
   width: 100%;
 }
 
-/* Match original: no top border on header, row dividers handled by shadow DOM */
+/* The table has its own border box: no header top border, no row/cell dividers */
 ui5-table-header-row {
   border-top: none;
 }
 
-/* Remove table row/cell dividers to match original bordered table box */
 ui5-table-cell {
   border-top: none;
 }
@@ -126,7 +122,7 @@ ui5-table-row {
   border-bottom: none;
 }
 
-/* Sticky footer matching original fd-dynamic-page-footer */
+/* Footer bar pinned below the scrolling content */
 .add-footer {
   display: flex;
   justify-content: flex-end;
@@ -144,12 +140,12 @@ ui5-table-row {
   margin: 0.25rem 0 0;
 }
 
-/* Original "Invite" / "Add" group rows */
+/* "Invite" / "Add" group rows */
 ui5-table-row.group-header {
   background-color: var(--sapList_TableGroupHeaderBackground);
 }
 
-/* Original fd-list user info: title on top, byline below, list-item paddings */
+/* User info: title on top, byline below */
 .user-info {
   display: flex;
   flex-direction: column;

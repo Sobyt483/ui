@@ -165,18 +165,4 @@ describe('UserQuickViewComponent', () => {
       expect(toggle).toHaveBeenCalledTimes(1);
     });
   });
-
-  describe('isOpenChange', () => {
-    it('should not throw when called with true', () => {
-      expect(() => {
-        component.isOpenChange(true);
-      }).not.toThrow();
-    });
-
-    it('should not throw when called with false', () => {
-      expect(() => {
-        component.isOpenChange(false);
-      }).not.toThrow();
-    });
-  });
 });

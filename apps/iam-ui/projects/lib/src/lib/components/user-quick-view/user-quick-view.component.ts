@@ -35,7 +35,7 @@ export class UserQuickViewComponent {
   user = input.required<User>();
   ctx = toSignal(this.iamLuigiContextService.contextObservable());
 
-  /** Loaded once per user/context; a Promise per change detection would loop forever. */
+  /** Avatar URL, reloaded when the user or the context changes. */
   protected avatarImgUrl = resource({
     params: () => ({ user: this.user(), ctx: this.ctx() }),
     loader: () => this.getUserAvatarImgUrl(),
@@ -75,10 +75,6 @@ export class UserQuickViewComponent {
 
   public emailUser(email: string): void {
     window.location.href = `mailto:${email}`;
-  }
-
-  public isOpenChange(_isOpen: boolean): void {
-    // Focus management handled internally by ui5-responsive-popover
   }
 
   private openNewWindow(url: string): void {

@@ -32,9 +32,7 @@ ui5-dynamic-page::part(fit-content) {
   margin-top: 1rem;
 }
 
-/* Match original: no border above the table header row (orig fdp-table had noBorderY).
-   Inter-row dividers (border-top on cells) are restored (default shadow DOM behaviour).
-   Only the header top border and last-row bottom border are removed. */
+/* Keep the row dividers between rows; remove only the header top border and the last-row bottom border. */
 ui5-table-header-row {
   border-top: none;
 }
@@ -65,7 +63,6 @@ ui5-table-row {
 
 .member-extra-information {
   color: var(--sapNeutralTextColor);
-  /* Match original: use standard font size, not small */
   font-size: var(--sapFontSize);
 }
 
@@ -97,7 +94,7 @@ ui5-table-row {
   }
 }
 
-/* Match original Roles label: standard text size/color (not secondary label style) */
+/* Roles label in standard text size/color, not the secondary label style */
 .filter-label {
   font-size: var(--sapFontSize);
   color: var(--sapTextColor);
@@ -110,12 +107,12 @@ ui5-table-row {
   min-height: 24rem;
 }
 
-/* Role combobox in table rows must fill the cell to match orig ~304px width */
+/* Role combobox in table rows must fill the cell */
 ui5-table-cell ui5-multi-combobox {
   width: 100%;
 }
 
-/* Pagination footer, ported from openMFP declarative-table (webcomponents). */
+/* Pagination footer */
 .pagination-footer {
   container-type: inline-size;
   display: flex;
@@ -200,7 +197,7 @@ ui5-table-cell ui5-multi-combobox {
   }
 }
 
-/* Original sortable User column: the whole header cell opens the sort menu and is highlighted on hover. */
+/* Sortable User column: the whole header cell opens the sort menu and is highlighted on hover. */
 .sortable-header {
   cursor: pointer;
   display: block;
