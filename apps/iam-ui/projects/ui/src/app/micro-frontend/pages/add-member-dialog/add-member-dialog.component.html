@@ -155,7 +155,7 @@
               [selectedValues]="getSelectedRoleValues(invitee)"
               (ui5SelectionChange)="
                 onRoleChange(
-                  buildRoleSelectionEvent($event, invitee, availableRoles),
+                  selectedRoles($event.detail.items, availableRoles),
                   invitee
                 )
               "
@@ -212,7 +212,7 @@
               [selectedValues]="getSelectedRoleValues(member)"
               (ui5SelectionChange)="
                 onRoleChange(
-                  buildRoleSelectionEvent($event, member, availableRoles),
+                  selectedRoles($event.detail.items, availableRoles),
                   member
                 )
               "

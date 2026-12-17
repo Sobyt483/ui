@@ -291,7 +291,7 @@
                       [selectedValues]="getSelectedRoleValues(member)"
                       (ui5SelectionChange)="
                         saveMember(
-                          buildRoleSelectionEvent($event, member),
+                          selectedRoles($event.detail.items, rolesForEntity()),
                           member
                         )
                       "

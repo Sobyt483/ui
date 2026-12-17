@@ -1,4 +1,4 @@
-import { RoleSelectionChangeEvent } from '../members-page/members-page.component';
+import { selectedRoles } from '../../../utils/selected-roles';
 import { ERROR_MUST_HAVE_AT_LEAST_ONE_ROLE } from '../members-page/string-variables';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -69,6 +69,7 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
   private memberService = inject(MemberService);
   private cdr = inject(ChangeDetectorRef);
   private notificationService = inject(NotificationService);
+  protected readonly selectedRoles = selectedRoles;
 
   searchInput: BehaviorSubject<string> = new BehaviorSubject<string>('');
 
@@ -107,39 +108,15 @@ export class AddMemberDialogComponent implements OnInit, OnDestroy {
     });
   }
 
-  buildRoleSelectionEvent(
-    ui5Event: CustomEvent,
-    potentialMember: Member,
-    allRoles: Role[],
-  ): RoleSelectionChangeEvent {
-    const rawItems = (ui5Event.detail as { items: Element[] }).items;
-    const selectedRoleIds = rawItems.map(
-      (item) => (item as HTMLElement).getAttribute('value') ?? '',
-    );
-    const selectedRoles = allRoles.filter((r) =>
-      selectedRoleIds.includes(r.id),
-    );
-
-    return {
-      selectedItems: selectedRoles,
-      source: {
-        selectedItems: selectedRoles,
-        setValue: (items: Role[]) => {
-          potentialMember.roles = items;
-          this.cdr.detectChanges();
-        },
-      },
-    };
-  }
-
-  onRoleChange(event: RoleSelectionChangeEvent, potentialMember: Member) {
-    if ((event.selectedItems as Role[]).length > 0) {
-      potentialMember.roles = event.selectedItems as Role[];
+  onRoleChange(roles: Role[], potentialMember: Member) {
+    if (roles.length > 0) {
+      potentialMember.roles = roles;
     } else {
       this.notificationService.openErrorStrip(
         ERROR_MUST_HAVE_AT_LEAST_ONE_ROLE,
       );
-      event.source.setValue(potentialMember.roles);
+      // Re-render so the combobox shows the kept roles again.
+      this.cdr.detectChanges();
     }
   }
 

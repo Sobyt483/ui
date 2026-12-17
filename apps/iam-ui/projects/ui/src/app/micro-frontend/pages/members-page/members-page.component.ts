@@ -1,3 +1,4 @@
+import { selectedRoles } from '../../../utils/selected-roles';
 import { ConfirmationMessagesService } from '../../services/confirmation-messages/confirmation-messages.service';
 import {
   ConfirmationDialogDecision,
@@ -68,15 +69,6 @@ export interface AddMembersData {
   addedMembers?: User[];
 }
 
-/** Local event interface used for role selection changes. */
-export interface RoleSelectionChangeEvent {
-  selectedItems: Role[];
-  source: {
-    selectedItems: Role[];
-    setValue: (items: Role[]) => void;
-  };
-}
-
 @Component({
   selector: 'app-members-page',
   imports: [
@@ -125,6 +117,7 @@ export class MembersPageComponent implements OnInit {
   public currentEntity?: string;
   public iamClaimEntityUrl?: string;
   private lockView = false;
+  protected readonly selectedRoles = selectedRoles;
 
   members = signal<Member[]>([]);
   ownersCount = signal<number>(0);
@@ -370,33 +363,12 @@ export class MembersPageComponent implements OnInit {
     );
   }
 
-  /** Builds a RoleSelectionChangeEvent from a UI5 selection-change event. */
-  buildRoleSelectionEvent(
-    ui5Event: CustomEvent,
-    member: Member,
-  ): RoleSelectionChangeEvent {
-    const rawItems = (ui5Event.detail as { items: Element[] }).items;
-    const selectedRoleIds = rawItems.map(
-      (item) => (item as HTMLElement).getAttribute('value') ?? '',
-    );
-    const selectedRoles = this.rolesForEntity().filter((r) =>
-      selectedRoleIds.includes(r.id),
-    );
-
-    return {
-      selectedItems: selectedRoles,
-      source: {
-        selectedItems: selectedRoles,
-        setValue: (items: Role[]) => {
-          member.roles = items;
-          this.members.set([...this.members()]);
-        },
-      },
-    };
+  /** Re-renders the members so the role comboboxes show the saved roles again. */
+  private restoreRoleSelection(): void {
+    this.members.set([...this.members()]);
   }
 
-  public saveMember(event: RoleSelectionChangeEvent, member: Member): void {
-    const selectedItems = event.selectedItems as Role[];
+  public saveMember(selectedItems: Role[], member: Member): void {
     const sortByRoleTechnicalName = (a: Role, b: Role) =>
       a.id?.localeCompare(b.id, 'en');
     const selectedSortedRoles = [...selectedItems].sort(
@@ -411,17 +383,10 @@ export class MembersPageComponent implements OnInit {
     }
 
     if (selectedItems.length === 0) {
-      queueMicrotask(() => {
-        if (event.source.selectedItems.length > 0) {
-          return;
-        }
-
-        this.notificationService.openErrorStrip(
-          ERROR_MUST_HAVE_AT_LEAST_ONE_ROLE,
-        );
-        event.source.setValue(member.roles);
-        this.members.set([...this.members()]);
-      });
+      this.notificationService.openErrorStrip(
+        ERROR_MUST_HAVE_AT_LEAST_ONE_ROLE,
+      );
+      this.restoreRoleSelection();
       return;
     }
 
@@ -435,8 +400,7 @@ export class MembersPageComponent implements OnInit {
       this.notificationService.openErrorStrip(
         ERROR_MUST_HAVE_AT_LEAST_ONE_OWNER,
       );
-      event.source.setValue(member.roles);
-      this.members.set([...this.members()]);
+      this.restoreRoleSelection();
       return;
     }
 
@@ -471,7 +435,7 @@ export class MembersPageComponent implements OnInit {
           changes: [
             {
               userId: member.user.userId,
-              roles: (event.selectedItems as Role[]).map((r) => r.id),
+              roles: selectedItems.map((r) => r.id),
             },
           ],
         })

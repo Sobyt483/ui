@@ -1,4 +1,3 @@
-import { RoleSelectionChangeEvent } from '../members-page/members-page.component';
 import {
   AddMemberDialogComponent,
   DropDownValue,
@@ -113,33 +112,21 @@ describe('AddMemberDialogComponent', () => {
         user: mockUser,
         roles: [mockRoles[1]],
       } as Member;
-      const event: RoleSelectionChangeEvent = {
-        selectedItems: [mockRoles[0], mockRoles[2]],
-        source: {
-          selectedItems: [mockRoles[0], mockRoles[2]],
-          setValue: vi.fn(),
-        },
-      };
-
-      component.onRoleChange(event, potentialMember);
+      component.onRoleChange([mockRoles[0], mockRoles[2]], potentialMember);
 
       expect(potentialMember.roles).toEqual([mockRoles[0], mockRoles[2]]);
     });
 
-    it('should show error and reset when no roles selected', () => {
+    it('should show error and keep the roles when no roles selected', () => {
       const potentialMember: Member = {
         user: mockUser,
         roles: [mockRoles[1]],
       } as Member;
-      const event: RoleSelectionChangeEvent = {
-        selectedItems: [],
-        source: { selectedItems: [], setValue: vi.fn() },
-      };
 
-      component.onRoleChange(event, potentialMember);
+      component.onRoleChange([], potentialMember);
 
       expect(notificationService.openErrorStrip).toHaveBeenCalled();
-      expect(event.source.setValue).toHaveBeenCalledWith([mockRoles[1]]);
+      expect(potentialMember.roles).toEqual([mockRoles[1]]);
     });
   });
 

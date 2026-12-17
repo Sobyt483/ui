@@ -3,10 +3,7 @@ import {
   ConfirmationDialogDecision,
   ConfirmationService,
 } from '../../services/notification/confirmation.service';
-import {
-  MembersPageComponent,
-  RoleSelectionChangeEvent,
-} from './members-page.component';
+import { MembersPageComponent } from './members-page.component';
 import {
   ERROR_CHANGING_MEMBERS_ROLE,
   ERROR_MUST_HAVE_AT_LEAST_ONE_OWNER,
@@ -278,63 +275,44 @@ describe('MembersPageComponent', () => {
   });
 
   describe('saveMember', () => {
-    const makeEvent = (selectedItems: Role[]): RoleSelectionChangeEvent => ({
-      selectedItems,
-      source: {
-        selectedItems,
-        setValue: vi.fn(),
-      },
-    });
-
     beforeEach(() => {
       component['lockView'] = false;
     });
 
     it('does nothing when selection is unchanged', () => {
-      const event = makeEvent([mockRoles[0], mockRoles[1]]);
-      component.saveMember(event, mockMember);
+      const roles: Role[] = [mockRoles[0], mockRoles[1]];
+      component.saveMember(roles, mockMember);
       expect(memberService.removeRole).not.toHaveBeenCalled();
       expect(memberService.assignRolesToUser).not.toHaveBeenCalled();
     });
 
-    it('shows error when no roles selected', async () => {
-      const event = makeEvent([]);
-      component.saveMember(event, mockMember);
-
-      await Promise.resolve();
+    it('shows error and restores the roles when no roles selected', () => {
+      const savedRoles = [...mockMember.roles];
+      const setMembers = vi.spyOn(component.members, 'set');
+      component.saveMember([], mockMember);
 
       expect(notificationService.openErrorStrip).toHaveBeenCalledWith(
         ERROR_MUST_HAVE_AT_LEAST_ONE_ROLE,
       );
-      expect(event.source.setValue).toHaveBeenCalledWith(mockMember.roles);
+      expect(setMembers).toHaveBeenCalled();
+      expect(mockMember.roles).toEqual(savedRoles);
       expect(memberService.removeRole).not.toHaveBeenCalled();
       expect(memberService.assignRolesToUser).not.toHaveBeenCalled();
     });
 
-    it('ignores a transient empty selection during combobox initialization', async () => {
-      const event = makeEvent([]);
-
-      component.saveMember(event, mockMember);
-      event.source.selectedItems = mockMember.roles;
-
-      await Promise.resolve();
-
-      expect(notificationService.openErrorStrip).not.toHaveBeenCalled();
-      expect(event.source.setValue).not.toHaveBeenCalled();
-      expect(memberService.removeRole).not.toHaveBeenCalled();
-      expect(memberService.assignRolesToUser).not.toHaveBeenCalled();
-    });
-
-    it('shows error when current user tries to remove only owner', () => {
+    it('shows error and restores the roles when current user tries to remove only owner', () => {
       const ownerOnlyMember: Member = {
         user: mockUser,
         roles: [mockRoles[0]],
       } as Member;
-      const event = makeEvent([mockRoles[1]]);
-      component.saveMember(event, ownerOnlyMember);
+      const setMembers = vi.spyOn(component.members, 'set');
+      const roles: Role[] = [mockRoles[1]];
+      component.saveMember(roles, ownerOnlyMember);
       expect(notificationService.openErrorStrip).toHaveBeenCalledWith(
         ERROR_MUST_HAVE_AT_LEAST_ONE_OWNER,
       );
+      expect(setMembers).toHaveBeenCalled();
+      expect(ownerOnlyMember.roles).toEqual([mockRoles[0]]);
     });
 
     it('calls removeRole when a role is removed', () => {
@@ -342,8 +320,8 @@ describe('MembersPageComponent', () => {
         user: { userId: 'other-user' } as User,
         roles: [mockRoles[0], mockRoles[1]],
       } as Member;
-      const event = makeEvent([mockRoles[1]]);
-      component.saveMember(event, otherMember);
+      const roles: Role[] = [mockRoles[1]];
+      component.saveMember(roles, otherMember);
       expect(memberService.removeRole).toHaveBeenCalledWith(
         'other-user',
         'owner',
@@ -355,8 +333,8 @@ describe('MembersPageComponent', () => {
         user: mockUser,
         roles: [mockRoles[1]],
       } as Member;
-      const event = makeEvent([mockRoles[0], mockRoles[1]]);
-      component.saveMember(event, singleRoleMember);
+      const roles: Role[] = [mockRoles[0], mockRoles[1]];
+      component.saveMember(roles, singleRoleMember);
       expect(memberService.assignRolesToUser).toHaveBeenCalledWith({
         changes: [{ userId: 'user-123', roles: ['owner', 'member'] }],
       });
@@ -367,8 +345,8 @@ describe('MembersPageComponent', () => {
         user: mockUser,
         roles: [mockRoles[1]],
       } as Member;
-      const event = makeEvent([mockRoles[0], mockRoles[1]]);
-      component.saveMember(event, singleRoleMember);
+      const roles: Role[] = [mockRoles[0], mockRoles[1]];
+      component.saveMember(roles, singleRoleMember);
       expect(notificationService.openSuccessToast).toHaveBeenCalledWith(
         SUCCESS_CHANGING_MEMBERS_ROLE,
       );
@@ -381,8 +359,8 @@ describe('MembersPageComponent', () => {
         user: mockUser,
         roles: [mockRoles[1]],
       } as Member;
-      const event = makeEvent([mockRoles[0], mockRoles[1]]);
-      component.saveMember(event, singleRoleMember);
+      const roles: Role[] = [mockRoles[0], mockRoles[1]];
+      component.saveMember(roles, singleRoleMember);
       expect(notificationService.openErrorStrip).toHaveBeenCalledWith(
         ERROR_CHANGING_MEMBERS_ROLE,
       );
