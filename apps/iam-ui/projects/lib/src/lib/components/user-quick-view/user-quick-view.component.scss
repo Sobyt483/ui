@@ -28,18 +28,14 @@
 .link {
   cursor: pointer;
 
-  &.name {
-    color: var(--sapLinkColor);
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
   &:hover {
     text-decoration: underline;
   }
+}
+
+// The name link sits in a group title but is not bold.
+.avatar-row ui5-link {
+  font-weight: normal;
 }
 
 .quick-view-opener {

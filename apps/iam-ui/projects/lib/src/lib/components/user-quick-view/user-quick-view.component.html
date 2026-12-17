@@ -31,14 +31,13 @@
         </ui5-avatar>
         <div>
           <div class="group-title">
-            <a
-              class="link name"
-              (click)="
+            <ui5-link
+              (ui5Click)="
                 navigateToUserProfile(userObj.userId); popoverOpen = false
               "
             >
               {{ getUserFullName() }}
-            </a>
+            </ui5-link>
           </div>
           <div>
             <span
