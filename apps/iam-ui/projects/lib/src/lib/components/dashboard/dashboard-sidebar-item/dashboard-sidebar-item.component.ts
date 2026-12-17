@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BusyIndicator } from '@fundamental-ngx/ui5-webcomponents/busy-indicator';
 import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
 
@@ -30,28 +24,6 @@ export class DashboardSidebarItemComponent {
    */
   @Input()
   loading = false;
-
-  /**
-   * Disables the edit button if set to `true`.
-   */
-  @Input()
-  editDisabled = false;
-
-  /**
-   * List of roles allowed to trigger the callback action.
-   */
-  @Input()
-  rolesAllowedForCallback: string[] = ['projectMember', 'projectAdmin'];
-
-  /**
-   * Emits an event when the edit action is triggered.
-   */
-  @Output()
-  readonly editCallback = new EventEmitter<void>();
-
-  callbackDefined() {
-    return this.editCallback.observed;
-  }
 
   toggleCollapse() {
     this.collapsed = !this.collapsed;

@@ -20,7 +20,6 @@ import {
   IamLuigiContextService,
   MemberService,
   NodeContext,
-  RolesTechnicalName,
   User,
   UserConnection,
   UserUtils,
@@ -49,7 +48,6 @@ export class MembersSidebarComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private avatarProviderService = inject(AvatarProviderService);
 
-  rolesAllowedForEdit = [RolesTechnicalName.OWNER];
   members: User[] = [];
   /** Avatar image URL per userId; users without a loadable image show initials or a placeholder. */
   avatarUrls: Record<string, string | undefined> = {};

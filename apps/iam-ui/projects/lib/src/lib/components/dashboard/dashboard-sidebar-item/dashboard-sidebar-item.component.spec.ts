@@ -17,25 +17,4 @@ describe('DashboardSidebarItemComponent', () => {
     // then
     expect(component.collapsed).toBeTruthy();
   });
-
-  describe('callback defined', () => {
-    it('should return false if no callback is provided', () => {
-      // when
-      const result = component.callbackDefined();
-
-      // then
-      expect(result).toBeFalsy();
-    });
-
-    it('should return true if a callback is provided', () => {
-      // given
-      component.editCallback.subscribe();
-
-      // when
-      const result = component.callbackDefined();
-
-      // then
-      expect(result).toBeTruthy();
-    });
-  });
 });

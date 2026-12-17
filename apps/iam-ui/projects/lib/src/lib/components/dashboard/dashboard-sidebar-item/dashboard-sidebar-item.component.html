@@ -6,16 +6,6 @@
     (click)="toggleCollapse()"
   />
   {{ title }}
-  @if (callbackDefined() && !editDisabled) {
-    <ui5-button
-      *requiredPolicies="rolesAllowedForCallback; operator: 'or'"
-      class="edit"
-      design="Transparent"
-      icon="edit"
-      tooltip="Edit"
-      (click)="editCallback.emit()"
-    />
-  }
 </h4>
 <div [class.collapsed]="collapsed">
   @if (!loading) {
