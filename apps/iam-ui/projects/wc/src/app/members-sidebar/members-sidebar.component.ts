@@ -9,17 +9,21 @@ import {
 } from '@angular/core';
 import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
 import { AvatarGroup } from '@fundamental-ngx/ui5-webcomponents/avatar-group';
+import { Label } from '@fundamental-ngx/ui5-webcomponents/label';
+import { Link } from '@fundamental-ngx/ui5-webcomponents/link';
+import { Popover } from '@fundamental-ngx/ui5-webcomponents/popover';
+import { Title } from '@fundamental-ngx/ui5-webcomponents/title';
 import { LuigiClient } from '@luigi-project/client/luigi-element';
 import {
   AvatarProviderService,
   DashboardSidebarItemComponent,
-  AvatarComponent as IAMAvatarComponent,
   IamLuigiContextService,
   MemberService,
   NodeContext,
   RolesTechnicalName,
   User,
   UserConnection,
+  UserUtils,
 } from '@platform-mesh/iam-lib';
 import { map } from 'rxjs';
 
@@ -28,7 +32,10 @@ import { map } from 'rxjs';
   imports: [
     Avatar,
     AvatarGroup,
-    IAMAvatarComponent,
+    Label,
+    Link,
+    Popover,
+    Title,
     DashboardSidebarItemComponent,
   ],
   templateUrl: './members-sidebar.component.html',
@@ -44,6 +51,11 @@ export class MembersSidebarComponent implements OnInit {
 
   rolesAllowedForEdit = [RolesTechnicalName.OWNER];
   members: User[] = [];
+  /** Avatar image URL per userId; users without a loadable image show initials or a placeholder. */
+  avatarUrls: Record<string, string | undefined> = {};
+  /** Member shown in the details popover, opened from its avatar. */
+  selectedMember?: User;
+  popoverOpener?: HTMLElement;
   loading = true;
   ctx?: NodeContext;
 
@@ -82,12 +94,57 @@ export class MembersSidebarComponent implements OnInit {
         this.members = users || [];
         this.loading = false;
         this.cdr.detectChanges();
+        void this.loadAvatarImages();
       });
   }
 
   getInitials(user: User): string {
-    const first = user.firstName?.[0]?.toUpperCase() ?? '';
-    const last = user.lastName?.[0]?.toUpperCase() ?? '';
-    return first + last || user.userId?.slice(0, 2).toUpperCase() || '?';
+    return UserUtils.getInitials(user);
+  }
+
+  getName(user: User): string {
+    return UserUtils.getNameOrId(user);
+  }
+
+  /** ui5-avatar-group click: an avatar opens its member details, the overflow button opens the members page. */
+  onAvatarGroupClick(
+    event: CustomEvent<{
+      targetRef: HTMLElement;
+      overflowButtonClicked: boolean;
+    }>,
+  ): void {
+    if (event.detail.overflowButtonClicked) {
+      this.navigateToMembers();
+      return;
+    }
+    const avatar =
+      event.detail.targetRef.closest<HTMLElement>('[data-user-id]');
+    const member = this.members.find(
+      (m) => m.userId === avatar?.dataset['userId'],
+    );
+    if (!avatar || !member) {
+      return;
+    }
+    this.popoverOpener = avatar;
+    this.selectedMember = member;
+    this.cdr.detectChanges();
+  }
+
+  closeMemberDetails(): void {
+    this.selectedMember = undefined;
+    this.cdr.detectChanges();
+  }
+
+  private async loadAvatarImages(): Promise<void> {
+    const avatarImgUrl = this.ctx?.portalContext?.avatarImgUrl;
+    const urls = await Promise.all(
+      this.members.map((user) =>
+        this.avatarProviderService.getAvatarImageUrl(user, avatarImgUrl),
+      ),
+    );
+    this.avatarUrls = Object.fromEntries(
+      this.members.map((user, i) => [user.userId, urls[i]]),
+    );
+    this.cdr.detectChanges();
   }
 }

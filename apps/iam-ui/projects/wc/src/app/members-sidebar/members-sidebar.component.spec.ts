@@ -7,6 +7,7 @@ import {
   IamLuigiContextService,
   LuigiClient,
   MemberService,
+  NodeContext,
   User,
 } from '@platform-mesh/iam-lib';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -18,6 +19,7 @@ describe('MembersSidebarComponent', () => {
   let memberService: MemberService;
   let cdr: ChangeDetectorRef;
   let luigiClient: LuigiClient;
+  let mockAvatarService: { getAvatarImageUrl: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     luigiContextService = MockService(IamLuigiContextService, {
@@ -42,8 +44,8 @@ describe('MembersSidebarComponent', () => {
       }),
     });
 
-    const mockAvatarService = {
-      getAvatarImageUrl: vi.fn(),
+    mockAvatarService = {
+      getAvatarImageUrl: vi.fn().mockResolvedValue(undefined),
     };
 
     await TestBed.configureTestingModule({
@@ -106,25 +108,73 @@ describe('MembersSidebarComponent', () => {
     expect(detectChangesSpy).toHaveBeenCalled();
   });
 
-  describe('getInitials', () => {
-    it('should return initials from first and last name', () => {
-      const user: User = {
-        userId: 'u1',
-        email: '',
-        firstName: 'Jane',
-        lastName: 'Doe',
-      };
-      expect(component.getInitials(user)).toBe('JD');
+  it('should load avatar images for the members', async () => {
+    const user: User = { userId: 'foo', email: '' };
+    memberService.users = vi.fn().mockReturnValue(of({ users: [{ user }] }));
+    mockAvatarService.getAvatarImageUrl.mockResolvedValue('foo.png');
+    component.context = {
+      portalContext: { avatarImgUrl: '${userId}.png' },
+    } as unknown as NodeContext;
+
+    component.getUsersOfEntity();
+
+    await vi.waitFor(() => {
+      expect(component.avatarUrls).toEqual({ foo: 'foo.png' });
+    });
+    expect(mockAvatarService.getAvatarImageUrl).toHaveBeenCalledWith(
+      user,
+      '${userId}.png',
+    );
+  });
+
+  describe('onAvatarGroupClick', () => {
+    // Logic only: rendering an open ui5-popover needs IntersectionObserver, which jsdom lacks.
+    beforeEach(() => {
+      vi.spyOn(component['cdr'], 'detectChanges').mockImplementation(vi.fn());
     });
 
-    it('should return user id prefix when no name', () => {
-      const user: User = { userId: 'abcdef', email: '' };
-      expect(component.getInitials(user)).toBe('AB');
+    const click = (targetRef: HTMLElement, overflowButtonClicked = false) => {
+      component.onAvatarGroupClick(
+        new CustomEvent('ui5-click', {
+          detail: { targetRef, overflowButtonClicked },
+        }),
+      );
+    };
+
+    it('should open the details of the clicked member', () => {
+      const member: User = { userId: 'foo', email: 'foo@test.com' };
+      component.members = [member];
+      const avatar = document.createElement('div');
+      avatar.dataset['userId'] = 'foo';
+      const img = document.createElement('img');
+      avatar.appendChild(img);
+
+      click(img);
+
+      expect(component.selectedMember).toBe(member);
+      expect(component.popoverOpener).toBe(avatar);
     });
 
-    it('should return ? when neither name nor userId', () => {
-      const user: User = { userId: '', email: '' };
-      expect(component.getInitials(user)).toBe('?');
+    it('should ignore clicks outside an avatar', () => {
+      click(document.createElement('div'));
+
+      expect(component.selectedMember).toBeUndefined();
+    });
+
+    it('should close the member details', () => {
+      component.selectedMember = { userId: 'foo', email: '' };
+
+      component.closeMemberDetails();
+
+      expect(component.selectedMember).toBeUndefined();
+    });
+
+    it('should navigate to the members page from the overflow button', () => {
+      const spy = vi.spyOn(component, 'navigateToMembers');
+
+      click(document.createElement('button'), true);
+
+      expect(spy).toHaveBeenCalled();
     });
   });
 });

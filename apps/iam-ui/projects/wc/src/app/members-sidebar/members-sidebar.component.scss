@@ -1,4 +1,18 @@
+/* 1rem around the avatars: ui5-avatar-group adds its own 0.3rem padding for the focus outline. */
 .members {
   background-color: var(--sapGroup_TitleBackground);
-  padding: 0.5rem;
+  padding: 0.7rem;
+}
+
+.member-details-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.member-details-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 1rem;
 }

@@ -6,17 +6,60 @@
 >
   <div class="members">
     <ui5-avatar-group
-      type="Group"
-      (ui5Click)="navigateToUser($any($event).detail.targetRef?.id)"
+      type="Individual"
+      (ui5Click)="onAvatarGroupClick($any($event))"
     >
       @for (member of members; track member.userId) {
-        <iam-avatar
-          size="xs"
-          [attr.id]="member.userId"
-          [disablePopover]="true"
-          [user]="member"
-        />
+        <ui5-avatar
+          colorScheme="Accent6"
+          fallbackIcon="person-placeholder"
+          size="XS"
+          [accessibleName]="getName(member)"
+          [attr.data-user-id]="member.userId"
+          [initials]="getInitials(member)"
+        >
+          @if (avatarUrls[member.userId]; as imageUrl) {
+            <img [alt]="getInitials(member)" [src]="imageUrl" />
+          }
+        </ui5-avatar>
       }
     </ui5-avatar-group>
   </div>
+
+  <ui5-popover
+    placement="Bottom"
+    [open]="!!selectedMember"
+    [opener]="popoverOpener"
+    (ui5Close)="closeMemberDetails()"
+  >
+    @if (selectedMember; as member) {
+      <div class="member-details-header">
+        <ui5-avatar
+          colorScheme="Accent6"
+          fallbackIcon="person-placeholder"
+          size="XS"
+          [accessibleName]="getName(member)"
+          [initials]="getInitials(member)"
+          [interactive]="true"
+          (ui5Click)="navigateToUser(member.userId)"
+        >
+          @if (avatarUrls[member.userId]; as imageUrl) {
+            <img [alt]="getInitials(member)" [src]="imageUrl" />
+          }
+        </ui5-avatar>
+        <ui5-link (ui5Click)="navigateToUser(member.userId)">{{
+          getName(member)
+        }}</ui5-link>
+      </div>
+      <div class="member-details-group">
+        <ui5-title level="H6">Contact Details</ui5-title>
+        @if (member.email) {
+          <ui5-label>Email</ui5-label>
+          <ui5-link [href]="'mailto:' + member.email">{{
+            member.email
+          }}</ui5-link>
+        }
+      </div>
+    }
+  </ui5-popover>
 </app-dashboard-sidebar-item>

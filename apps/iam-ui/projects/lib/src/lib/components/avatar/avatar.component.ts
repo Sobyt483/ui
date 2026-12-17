@@ -1,5 +1,6 @@
 import { User } from '../../models';
 import { AvatarProviderService, IamLuigiContextService } from '../../services';
+import { UserUtils } from '../../utils';
 import { UserQuickViewComponent } from '../user-quick-view';
 import { AvatarMode } from './avatar.model';
 import { NgTemplateOutlet } from '@angular/common';
@@ -79,8 +80,6 @@ export class AvatarComponent {
   }
 
   getInitials(user: User): string {
-    const first = user.firstName?.[0]?.toUpperCase() ?? '';
-    const last = user.lastName?.[0]?.toUpperCase() ?? '';
-    return first + last;
+    return UserUtils.getInitials(user);
   }
 }
