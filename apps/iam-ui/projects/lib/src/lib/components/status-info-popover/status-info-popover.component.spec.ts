@@ -65,4 +65,29 @@ describe('StatusInfoPopoverComponent', () => {
 
     expect(component.selectedItem).toEqual(item);
   });
+
+  it('should toggle the popover from the clicked tag', () => {
+    const tag = document.createElement('div');
+    const event = new MouseEvent('click');
+    Object.defineProperty(event, 'currentTarget', { value: tag });
+    const stopPropagation = vi.spyOn(event, 'stopPropagation');
+
+    component.togglePopover(event);
+
+    expect(stopPropagation).toHaveBeenCalled();
+    expect(component['opener']).toBe(tag);
+    expect(component['popoverOpen']).toBe(true);
+
+    component.togglePopover(event);
+
+    expect(component['popoverOpen']).toBe(false);
+  });
+
+  it('should close the popover', () => {
+    component['popoverOpen'] = true;
+
+    component.closePopover();
+
+    expect(component['popoverOpen']).toBe(false);
+  });
 });

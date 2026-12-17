@@ -1,9 +1,9 @@
 <ui5-tag
-  style="cursor: pointer"
   [attr.data-testid]="'status-info-tag'"
   [design]="tagDesign"
-  [id]="opener"
-  (click)="$event.stopPropagation()"
+  [hideStateIcon]="true"
+  [interactive]="true"
+  (click)="togglePopover($event)"
 >
   @if (glyph) {
     <ui5-icon slot="icon" [name]="glyph" />
@@ -11,38 +11,32 @@
   {{ label }}
 </ui5-tag>
 
-<ui5-responsive-popover placement="End" [opener]="opener">
+<ui5-responsive-popover
+  placement="End"
+  verticalAlign="Top"
+  [open]="popoverOpen"
+  [opener]="opener"
+  (ui5Close)="closePopover()"
+>
   @if (selectedItem) {
-    <div style="padding: 0.5rem 1rem; min-width: 16rem">
-      <div
-        style="
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          padding-bottom: 0.5rem;
-        "
-      >
-        @if (statusInformation.items.length > 1) {
-          <ui5-button
-            design="Transparent"
-            icon="navigation-left-arrow"
-            tooltip="Back"
-            (click)="showItemList()"
-          />
-        }
-        <ui5-tag [design]="selectedItem.status">
-          @if (selectedItem.glyph) {
-            <ui5-icon slot="icon" [name]="selectedItem.glyph" />
-          }
-        </ui5-tag>
-        <ui5-title level="H5">{{ selectedItem.header }}</ui5-title>
-      </div>
-      <div style="padding: 0.5rem 0" [innerHTML]="selectedItem.content"></div>
+    <div class="popover-header" slot="header">
+      @if (statusInformation.items.length > 1) {
+        <ui5-button
+          design="Transparent"
+          icon="navigation-left-arrow"
+          tooltip="Back"
+          (click)="showItemList()"
+        />
+      }
+      <ng-container
+        *ngTemplateOutlet="statusGlyph; context: { $implicit: selectedItem }"
+      />
+      <ui5-title level="H5">{{ selectedItem.header }}</ui5-title>
     </div>
+    <div class="popover-body-content" [innerHTML]="selectedItem.content"></div>
   } @else {
     <ui5-list
-      separators="None"
-      style="min-width: 16rem"
+      class="ui5-content-density-compact"
       (ui5ItemClick)="
         selectItem(
           statusInformation.items[$any($event).detail.item.dataset['idx']]
@@ -50,15 +44,26 @@
       "
     >
       @for (item of statusInformation.items; track item.header) {
-        <ui5-li [attr.data-idx]="$index" [icon]="item.glyph">
-          <ui5-tag slot="detail" [design]="item.status">
-            @if (item.glyph) {
-              <ui5-icon slot="icon" [name]="item.glyph" />
-            }
-          </ui5-tag>
-          {{ item.header }}
-        </ui5-li>
+        <ui5-li-custom
+          class="status-info-popover-list-item"
+          [accessibleName]="item.header"
+          [attr.data-idx]="$index"
+        >
+          <ng-container
+            *ngTemplateOutlet="statusGlyph; context: { $implicit: item }"
+          />
+          <span class="list-item-title">{{ item.header }}</span>
+          <ui5-icon class="list-item-arrow" name="navigation-right-arrow" />
+        </ui5-li-custom>
       }
     </ui5-list>
   }
 </ui5-responsive-popover>
+
+<ng-template #statusGlyph let-item>
+  <span class="status-glyph" [attr.data-status]="item.status">
+    @if (item.glyph) {
+      <ui5-icon [name]="item.glyph" />
+    }
+  </span>
+</ng-template>

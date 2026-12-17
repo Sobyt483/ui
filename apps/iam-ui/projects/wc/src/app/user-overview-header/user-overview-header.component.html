@@ -1,40 +1,38 @@
 @if (user(); as user) {
   <app-dashboard [header]="header" [showEditButton]="false">
     <div class="user-header">
-      <div class="avatar-section">
-        <iam-avatar size="l" [user]="user" />
-      </div>
-      <div class="user-info">
+      <iam-avatar size="l" [user]="user" />
+
+      <div>
         <div class="user-name" data-testid="app-user-header-name">
           {{ getFirstLastNameOrUserId(user) }}
         </div>
-        <div class="contact-links">
-          <span>{{ getUserContactsHeaderText() }}</span>
-          <div>
-            <ui5-button
-              data-testid="app-user-header-chat-button"
-              design="Transparent"
-              icon="post"
-              title="Start a chat"
-              (click)="chatWithUserViaTeams(user.email)"
-            />
-            <ui5-button
-              data-testid="app-user-header-email-button"
-              design="Transparent"
-              icon="email"
-              title="Send email"
-              (click)="emailUser(user.email)"
-            />
-            <ui5-button
-              data-testid="app-user-header-call-button"
-              design="Transparent"
-              icon="call"
-              title="Start an audio call"
-              (click)="callUserViaTeams(user.email)"
-            />
-          </div>
+        <div class="ui5-content-density-compact">
+          <ui5-button
+            data-testid="app-user-header-chat-button"
+            design="Transparent"
+            icon="post"
+            title="Start a chat"
+            (click)="chatWithUserViaTeams(user.email)"
+          />
+          <ui5-button
+            data-testid="app-user-header-email-button"
+            design="Transparent"
+            icon="email"
+            title="Send email"
+            (click)="emailUser(user.email)"
+          />
+          <ui5-button
+            data-testid="app-user-header-call-button"
+            design="Transparent"
+            icon="call"
+            title="Start an audio call"
+            (click)="callUserViaTeams(user.email)"
+          />
         </div>
       </div>
+
+      <ui5-text>{{ getUserContactsHeaderText() }}</ui5-text>
     </div>
   </app-dashboard>
 }

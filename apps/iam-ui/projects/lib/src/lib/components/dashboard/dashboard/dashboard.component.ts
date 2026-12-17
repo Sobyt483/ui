@@ -24,6 +24,7 @@ import { Menu } from '@fundamental-ngx/ui5-webcomponents/menu';
 import { MenuItem } from '@fundamental-ngx/ui5-webcomponents/menu-item';
 import { SplitButton } from '@fundamental-ngx/ui5-webcomponents/split-button';
 import { Tag } from '@fundamental-ngx/ui5-webcomponents/tag';
+import { Title } from '@fundamental-ngx/ui5-webcomponents/title';
 import { Toolbar } from '@fundamental-ngx/ui5-webcomponents/toolbar';
 import { ToolbarButton } from '@fundamental-ngx/ui5-webcomponents/toolbar-button';
 
@@ -40,6 +41,7 @@ type FCLLayout = string;
     DynamicPageHeader,
     DynamicPageTitle,
     Tag,
+    Title,
     Toolbar,
     ToolbarButton,
     SplitButton,

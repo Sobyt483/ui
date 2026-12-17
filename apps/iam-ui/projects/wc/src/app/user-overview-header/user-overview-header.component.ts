@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
+import { Text } from '@fundamental-ngx/ui5-webcomponents/text';
 import { LuigiClient } from '@luigi-project/client/luigi-element';
 import {
   AvatarComponent,
@@ -22,7 +23,7 @@ import {
 
 @Component({
   selector: 'app-user-overview-header',
-  imports: [AvatarComponent, Button, DashboardComponent],
+  imports: [AvatarComponent, Button, DashboardComponent, Text],
   templateUrl: './user-overview-header.component.html',
   styleUrl: './user-overview-header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

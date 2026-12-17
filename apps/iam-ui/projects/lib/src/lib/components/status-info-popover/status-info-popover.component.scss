@@ -1,0 +1,76 @@
+ui5-responsive-popover::part(content) {
+  padding: 0;
+}
+
+ui5-responsive-popover::part(header) {
+  padding-inline: 1rem;
+}
+
+ui5-list {
+  box-sizing: border-box;
+  padding: 1px;
+}
+
+.popover-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.5rem;
+
+  ui5-button {
+    margin-right: 0.5rem;
+  }
+}
+
+.popover-body-content {
+  max-width: 290px;
+  padding: 15px;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.status-info-popover-list-item {
+  box-sizing: border-box;
+  height: 2rem;
+
+  &::part(native-li) {
+    padding-inline: 15px;
+  }
+}
+
+.status-glyph {
+  display: inline-flex;
+  min-width: 1.5rem;
+  margin-right: 5px;
+
+  &[data-status='Positive'] {
+    color: var(--sapPositiveTextColor);
+  }
+
+  &[data-status='Negative'] {
+    color: var(--sapNegativeTextColor);
+  }
+
+  &[data-status='Critical'] {
+    color: var(--sapCriticalTextColor);
+  }
+
+  &[data-status='Information'] {
+    color: var(--sapInformativeTextColor);
+  }
+
+  ui5-icon {
+    color: inherit;
+  }
+}
+
+.list-item-title {
+  flex: 1;
+}
+
+.list-item-arrow {
+  width: 44px;
+  height: 1rem;
+  margin-right: -16px;
+  color: var(--sapContent_NonInteractiveIconColor);
+}

@@ -1,26 +1,9 @@
 .user-header {
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
-  padding: 1rem;
-}
-
-.avatar-section {
-  flex-shrink: 0;
-}
-
-.user-info {
-  flex: 1;
+  gap: 2rem;
 }
 
 .user-name {
   font-size: 1.25rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-}
-
-.contact-links {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
 }

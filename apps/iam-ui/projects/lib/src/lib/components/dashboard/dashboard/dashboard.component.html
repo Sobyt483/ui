@@ -27,27 +27,33 @@
         [class.header-hidden]="!header"
       >
         @if (header) {
-          <div slot="heading">{{ header.title }}</div>
-          <div slot="subheading">{{ header.subtitle }}</div>
-          <div slot="snappedHeading">{{ header.title }}</div>
-          <div slot="snappedSubheading">{{ header.subtitle }}</div>
-
-          @if (header.keyInfo) {
-            <ui5-tag
-              data-testid="app-page-header-key-info"
-              slot="subheading"
-              [title]="header.keyInfo.text"
-            >
-              {{ header.keyInfo.text }}
-            </ui5-tag>
+          <ui5-title size="H3" slot="heading">{{ header.title }}</ui5-title>
+          <ui5-title size="H3" slot="snappedHeading">
+            {{ header.title }}
+          </ui5-title>
+          @if (header.subtitle) {
+            <div slot="subheading">{{ header.subtitle }}</div>
+            <div slot="snappedSubheading">{{ header.subtitle }}</div>
           }
 
-          @if (header.statusInfo) {
-            <span slot="subheading" (click)="$event.stopPropagation()">
-              <app-status-info-popover
-                [statusInfo]="header.statusInfo || { items: [] }"
-              />
-            </span>
+          @if (header.keyInfo || header.statusInfo) {
+            <div class="title-content">
+              @if (header.keyInfo) {
+                <ui5-tag
+                  data-testid="app-page-header-key-info"
+                  [title]="header.keyInfo.text"
+                >
+                  {{ header.keyInfo.text }}
+                </ui5-tag>
+              }
+
+              @if (header.statusInfo) {
+                <app-status-info-popover
+                  [statusInfo]="header.statusInfo || { items: [] }"
+                  (click)="$event.stopPropagation()"
+                />
+              }
+            </div>
           }
 
           <ui5-toolbar design="Transparent" slot="actionsBar">
