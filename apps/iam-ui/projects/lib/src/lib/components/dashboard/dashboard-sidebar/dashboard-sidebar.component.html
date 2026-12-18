@@ -10,11 +10,9 @@
       />
     </ui5-toolbar>
   </ui5-dynamic-page-title>
-  <div>
-    <div class="sidebar">
-      <div class="grid">
-        <slot name="sidebar" (slotchange)="onSlotChange($event)"></slot>
-      </div>
+  <div class="sidebar">
+    <div class="grid">
+      <slot name="sidebar" (slotchange)="onSlotChange($event)"></slot>
     </div>
   </div>
 </ui5-dynamic-page>

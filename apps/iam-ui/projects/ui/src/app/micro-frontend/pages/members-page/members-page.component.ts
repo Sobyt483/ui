@@ -137,6 +137,10 @@ export class MembersPageComponent implements OnInit {
   /**
    * Becomes `true` when the `users` GraphQL query fails with an error whose
    * message is exactly `"unauthorized"` (case-insensitive).
+   *
+   * While `true` the page renders an illustrated "You are not authorized to
+   * access this content." message and hides the Add button and Search field.
+   * It is reset to `false` at the start of every `readMembers()` call.
    */
   isUnauthorized = signal<boolean>(false);
 
@@ -229,6 +233,16 @@ export class MembersPageComponent implements OnInit {
 
   /**
    * Fetches the current page of members from the GraphQL API.
+   *
+   * Always resets `isUnauthorized` to `false` before issuing the request so
+   * that a subsequent successful load clears any prior error state.
+   *
+   * On error, uses Apollo Client v4's `CombinedGraphQLErrors.is()` to
+   * distinguish GraphQL-level errors from network failures. When the error
+   * list contains an entry whose `message` is `"unauthorized"` (matched
+   * case-insensitively), `isUnauthorized` is set to `true` and the template
+   * renders the illustrated authorization-error state rather than the normal
+   * empty-state or busy indicator.
    */
   readMembers(): void {
     this.isUnauthorized.set(false);
@@ -503,10 +517,8 @@ export class MembersPageComponent implements OnInit {
 
   onRolesFilterChange(ui5Event: CustomEvent): void {
     this.currentPage = 1;
-    const rawItems = (ui5Event.detail as { items: Element[] }).items;
-    this.selectedFilterRoleIds = rawItems.map(
-      (item) => (item as HTMLElement).getAttribute('value') ?? '',
-    );
+    const { items } = ui5Event.detail as { items: { value?: string }[] };
+    this.selectedFilterRoleIds = items.map((item) => item.value ?? '');
     this.readMembers();
   }
 

@@ -2,7 +2,7 @@ import { User } from '../../models';
 import { AvatarProviderService, IamLuigiContextService } from '../../services';
 import { UserUtils } from '../../utils';
 import { UserQuickViewComponent } from '../user-quick-view';
-import { AvatarMode } from './avatar.model';
+import { AvatarMode, AvatarSize } from './avatar.model';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -30,9 +30,9 @@ export class AvatarComponent {
   private avatarProviderService = inject(AvatarProviderService);
   private iamLuigiContextService = inject(IamLuigiContextService);
   /**
-   * The size of the avatar component. Accepts lowercase or uppercase SAP avatar sizes.
+   * The size of the avatar component.
    */
-  size = input.required<string>();
+  size = input.required<AvatarSize>();
   /**
    * The user data used to generate the avatar
    */
@@ -44,7 +44,7 @@ export class AvatarComponent {
 
   /** Uppercase size for the UI5 avatar (UI5 expects 'XS', 'S', 'M', 'L', 'XL'). */
   readonly ui5Size = computed(
-    () => this.size().toUpperCase() as 'XS' | 'S' | 'M' | 'L' | 'XL',
+    () => this.size().toUpperCase() as Uppercase<AvatarSize>,
   );
 
   ctx = toSignal(this.iamLuigiContextService.contextObservable());

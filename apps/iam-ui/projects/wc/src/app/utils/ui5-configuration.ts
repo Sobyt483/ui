@@ -1,9 +1,7 @@
 // Side-effect imports that register the UI5 icons and illustrations used in wc components.
 import { ignoreCustomElements } from '@ui5/webcomponents-base/dist/IgnoreCustomElements.js';
-import '@ui5/webcomponents-fiori/dist/illustrations/tnt/Avatar.js';
-import '@ui5/webcomponents-fiori/dist/illustrations/tnt/NoApplications.js';
 import '@ui5/webcomponents-icons/dist/call.js';
-import '@ui5/webcomponents-icons/dist/edit.js';
+import '@ui5/webcomponents-icons/dist/decline.js';
 import '@ui5/webcomponents-icons/dist/email.js';
 import '@ui5/webcomponents-icons/dist/inspect.js';
 import '@ui5/webcomponents-icons/dist/navigation-left-arrow.js';

@@ -100,13 +100,6 @@ ui5-table-row {
   color: var(--sapTextColor);
 }
 
-.empty-state {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 24rem;
-}
-
 /* Role combobox in table rows must fill the cell */
 ui5-table-cell ui5-multi-combobox {
   width: 100%;
@@ -163,6 +156,12 @@ ui5-table-cell ui5-multi-combobox {
     &:not(:disabled):hover {
       background: var(--sapList_Hover_Background);
     }
+
+    &:focus-visible {
+      outline: var(--sapContent_FocusWidth) var(--sapContent_FocusStyle)
+        var(--sapContent_FocusColor);
+      outline-offset: -0.0625rem;
+    }
   }
 
   &__page--active {
@@ -205,4 +204,9 @@ ui5-table-cell ui5-multi-combobox {
 
 .sortable-header-cell:hover {
   background: var(--sapList_Hover_Background);
+}
+
+.loading-indicator {
+  display: block;
+  min-height: 10rem;
 }

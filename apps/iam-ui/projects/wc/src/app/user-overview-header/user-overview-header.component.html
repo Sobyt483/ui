@@ -7,26 +7,26 @@
         <div class="user-name" data-testid="app-user-header-name">
           {{ getFirstLastNameOrUserId(user) }}
         </div>
-        <div class="ui5-content-density-compact">
+        <div>
           <ui5-button
             data-testid="app-user-header-chat-button"
             design="Transparent"
             icon="post"
-            title="Start a chat"
+            tooltip="Start a chat"
             (click)="chatWithUserViaTeams(user.email)"
           />
           <ui5-button
             data-testid="app-user-header-email-button"
             design="Transparent"
             icon="email"
-            title="Send email"
+            tooltip="Send email"
             (click)="emailUser(user.email)"
           />
           <ui5-button
             data-testid="app-user-header-call-button"
             design="Transparent"
             icon="call"
-            title="Start an audio call"
+            tooltip="Start an audio call"
             (click)="callUserViaTeams(user.email)"
           />
         </div>

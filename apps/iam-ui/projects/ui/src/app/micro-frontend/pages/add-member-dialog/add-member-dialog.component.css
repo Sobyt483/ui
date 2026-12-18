@@ -109,29 +109,13 @@ ui5-table-cell ui5-multi-combobox {
   width: 100%;
 }
 
-/* The table has its own border box: no header top border, no row/cell dividers */
+/* The table has its own border box: keep the row dividers, remove only the header top and the last-row bottom border */
 ui5-table-header-row {
-  border-top: none;
-}
-
-ui5-table-cell {
   border-top: none;
 }
 
 ui5-table-row {
   border-bottom: none;
-}
-
-/* Footer bar pinned below the scrolling content */
-.add-footer {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-top: 1px solid var(--sapList_BorderColor);
-  background: var(--sapBackgroundColor, #f5f5f5);
-  flex-shrink: 0;
 }
 
 .error-message {
@@ -150,4 +134,10 @@ ui5-table-row.group-header {
   display: flex;
   flex-direction: column;
   color: var(--sapList_TextColor);
+}
+
+/* ui5-bar first renders its end container with a 30% min-width and only drops it after a
+   resize check, so the buttons would jump from mid-bar to the right edge; align them right from the start. */
+ui5-bar::part(endContent) {
+  justify-content: flex-end;
 }

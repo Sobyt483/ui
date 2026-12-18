@@ -23,10 +23,26 @@
 
   <ui5-popover
     placement="Bottom"
-    [open]="!!selectedMember"
+    [open]="!!selectedMember || !!overflowMembers"
     [opener]="popoverOpener"
     (ui5Close)="closeMemberDetails()"
   >
+    @if (overflowMembers) {
+      <ui5-bar design="Header" slot="header">
+        @if (selectedMember) {
+          <ui5-button
+            design="Transparent"
+            icon="navigation-left-arrow"
+            slot="startContent"
+            tooltip="Back"
+            (click)="showOverflowMembers()"
+          />
+        }
+        <ui5-title level="H5" slot="startContent">{{
+          selectedMember ? getName(selectedMember) : 'Members'
+        }}</ui5-title>
+      </ui5-bar>
+    }
     @if (selectedMember; as member) {
       <div class="member-details-header">
         <ui5-avatar
@@ -53,6 +69,24 @@
           <ui5-link [href]="'mailto:' + member.email">{{
             member.email
           }}</ui5-link>
+        }
+      </div>
+    } @else if (overflowMembers) {
+      <div class="overflow-members">
+        @for (member of overflowMembers; track member.userId) {
+          <ui5-avatar
+            colorScheme="Accent6"
+            fallbackIcon="person-placeholder"
+            size="XS"
+            [accessibleName]="getName(member)"
+            [initials]="getInitials(member)"
+            [interactive]="true"
+            (ui5Click)="showOverflowMember(member)"
+          >
+            @if (avatarUrls[member.userId]; as imageUrl) {
+              <img [alt]="getInitials(member)" [src]="imageUrl" />
+            }
+          </ui5-avatar>
         }
       </div>
     }

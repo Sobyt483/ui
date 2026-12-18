@@ -1,6 +1,7 @@
 <div class="dashboard">
   @if (sidebarEnabled) {
     <ui5-flexible-column-layout
+      disableResizing
       [layout]="layout"
       [layoutsConfiguration]="layoutsConfiguration"
       (ui5LayoutChange)="layoutChange($event.detail.layout)"

@@ -75,16 +75,6 @@ describe('MembersSidebarComponent', () => {
   });
 
   it('should navigate to user', () => {
-    const spy = vi.spyOn(
-      component.LuigiClient.linkManager().fromClosestContext(),
-      'navigate',
-    );
-
-    component.navigateToMembers();
-    expect(spy).toHaveBeenCalledWith('members');
-  });
-
-  it('should navigate to members', () => {
     const spy = vi.spyOn(component.LuigiClient.linkManager(), 'navigate');
     component.navigateToUser('123');
     expect(spy).toHaveBeenCalledWith('/users/123/overview');
@@ -133,12 +123,16 @@ describe('MembersSidebarComponent', () => {
       vi.spyOn(component['cdr'], 'detectChanges').mockImplementation(vi.fn());
     });
 
-    const click = (targetRef: HTMLElement, overflowButtonClicked = false) => {
-      component.onAvatarGroupClick(
-        new CustomEvent('ui5-click', {
-          detail: { targetRef, overflowButtonClicked },
-        }),
-      );
+    const click = (
+      targetRef: HTMLElement,
+      overflowButtonClicked = false,
+      hiddenItems: HTMLElement[] = [],
+    ) => {
+      const event = new CustomEvent('ui5-click', {
+        detail: { targetRef, overflowButtonClicked },
+      });
+      Object.defineProperty(event, 'target', { value: { hiddenItems } });
+      component.onAvatarGroupClick(event);
     };
 
     it('should open the details of the clicked member', () => {
@@ -163,18 +157,39 @@ describe('MembersSidebarComponent', () => {
 
     it('should close the member details', () => {
       component.selectedMember = { userId: 'foo', email: '' };
+      component.overflowMembers = [];
 
       component.closeMemberDetails();
 
       expect(component.selectedMember).toBeUndefined();
+      expect(component.overflowMembers).toBeUndefined();
     });
 
-    it('should navigate to the members page from the overflow button', () => {
-      const spy = vi.spyOn(component, 'navigateToMembers');
+    it('should list the hidden members from the overflow button', () => {
+      const shown: User = { userId: 'foo', email: '' };
+      const hidden: User = { userId: 'bar', email: '' };
+      component.members = [shown, hidden];
+      const hiddenAvatar = document.createElement('div');
+      hiddenAvatar.dataset['userId'] = 'bar';
+      const button = document.createElement('button');
 
-      click(document.createElement('button'), true);
+      click(button, true, [hiddenAvatar]);
 
-      expect(spy).toHaveBeenCalled();
+      expect(component.overflowMembers).toEqual([hidden]);
+      expect(component.selectedMember).toBeUndefined();
+      expect(component.popoverOpener).toBe(button);
+    });
+
+    it('should switch between the overflow list and a member', () => {
+      const member: User = { userId: 'bar', email: '' };
+      component.overflowMembers = [member];
+
+      component.showOverflowMember(member);
+      expect(component.selectedMember).toBe(member);
+
+      component.showOverflowMembers();
+      expect(component.selectedMember).toBeUndefined();
+      expect(component.overflowMembers).toEqual([member]);
     });
   });
 });

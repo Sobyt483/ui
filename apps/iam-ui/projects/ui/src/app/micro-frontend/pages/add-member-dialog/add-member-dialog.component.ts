@@ -10,6 +10,7 @@ import {
   inject,
 } from '@angular/core';
 import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
+import { Bar } from '@fundamental-ngx/ui5-webcomponents/bar';
 import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
 import { Icon } from '@fundamental-ngx/ui5-webcomponents/icon';
 import { Input } from '@fundamental-ngx/ui5-webcomponents/input';
@@ -59,6 +60,7 @@ export const MAX_USERS_SHOWN = 5;
     MultiComboBox,
     MultiComboBoxItem,
     Button,
+    Bar,
   ],
   templateUrl: './add-member-dialog.component.html',
   styleUrl: './add-member-dialog.component.css',

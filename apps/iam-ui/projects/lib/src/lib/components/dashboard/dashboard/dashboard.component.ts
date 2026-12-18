@@ -73,8 +73,8 @@ export class DashboardComponent implements OnInit {
   }
 
   /**
-   * Applies the requested layout. TwoColumnsMidExpanded (dragging the separator
-   * or "Hide Info Panel") collapses the sidebar to OneColumn.
+   * Applies the requested layout. TwoColumnsMidExpanded ("Hide Info Panel")
+   * collapses the sidebar to OneColumn.
    */
   layoutChange(layout: FCLLayout) {
     if (layout === 'TwoColumnsMidExpanded') {

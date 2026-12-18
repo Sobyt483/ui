@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
 import { AvatarGroup } from '@fundamental-ngx/ui5-webcomponents/avatar-group';
+import { Bar } from '@fundamental-ngx/ui5-webcomponents/bar';
+import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
 import { Label } from '@fundamental-ngx/ui5-webcomponents/label';
 import { Link } from '@fundamental-ngx/ui5-webcomponents/link';
 import { Popover } from '@fundamental-ngx/ui5-webcomponents/popover';
@@ -24,6 +26,7 @@ import {
   UserConnection,
   UserUtils,
 } from '@platform-mesh/iam-lib';
+import type UI5AvatarGroup from '@ui5/webcomponents/dist/AvatarGroup.js';
 import { map } from 'rxjs';
 
 @Component({
@@ -31,6 +34,8 @@ import { map } from 'rxjs';
   imports: [
     Avatar,
     AvatarGroup,
+    Bar,
+    Button,
     Label,
     Link,
     Popover,
@@ -53,6 +58,8 @@ export class MembersSidebarComponent implements OnInit {
   avatarUrls: Record<string, string | undefined> = {};
   /** Member shown in the details popover, opened from its avatar. */
   selectedMember?: User;
+  /** Members hidden behind the overflow button, listed in the popover it opens. */
+  overflowMembers?: User[];
   popoverOpener?: HTMLElement;
   loading = true;
   ctx?: NodeContext;
@@ -72,10 +79,6 @@ export class MembersSidebarComponent implements OnInit {
 
   navigateToUser(userId: string): void {
     this.LuigiClient.linkManager().navigate(`/users/${userId}/overview`);
-  }
-
-  navigateToMembers(): void {
-    this.LuigiClient.linkManager().fromClosestContext().navigate('members');
   }
 
   getUsersOfEntity(): void {
@@ -104,7 +107,7 @@ export class MembersSidebarComponent implements OnInit {
     return UserUtils.getNameOrId(user);
   }
 
-  /** ui5-avatar-group click: an avatar opens its member details, the overflow button opens the members page. */
+  /** ui5-avatar-group click: an avatar opens its member details, the overflow button lists the hidden members. */
   onAvatarGroupClick(
     event: CustomEvent<{
       targetRef: HTMLElement;
@@ -112,7 +115,17 @@ export class MembersSidebarComponent implements OnInit {
     }>,
   ): void {
     if (event.detail.overflowButtonClicked) {
-      this.navigateToMembers();
+      const hiddenIds = new Set(
+        (event.target as UI5AvatarGroup).hiddenItems.map(
+          (item) => item.dataset['userId'],
+        ),
+      );
+      this.popoverOpener = event.detail.targetRef;
+      this.overflowMembers = this.members.filter((m) =>
+        hiddenIds.has(m.userId),
+      );
+      this.selectedMember = undefined;
+      this.cdr.detectChanges();
       return;
     }
     const avatar =
@@ -124,12 +137,26 @@ export class MembersSidebarComponent implements OnInit {
       return;
     }
     this.popoverOpener = avatar;
+    this.overflowMembers = undefined;
     this.selectedMember = member;
+    this.cdr.detectChanges();
+  }
+
+  /** Shows the details of a member picked in the overflow popover. */
+  showOverflowMember(member: User): void {
+    this.selectedMember = member;
+    this.cdr.detectChanges();
+  }
+
+  /** Goes back from the member details to the overflow list. */
+  showOverflowMembers(): void {
+    this.selectedMember = undefined;
     this.cdr.detectChanges();
   }
 
   closeMemberDetails(): void {
     this.selectedMember = undefined;
+    this.overflowMembers = undefined;
     this.cdr.detectChanges();
   }
 

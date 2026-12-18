@@ -4,14 +4,11 @@
 import { ignoreCustomElements } from '@ui5/webcomponents-base/dist/IgnoreCustomElements.js';
 import '@ui5/webcomponents-fiori/dist/generated/json-imports/Themes.js';
 import '@ui5/webcomponents-fiori/dist/illustrations/NoSearchResults.js';
-import '@ui5/webcomponents-fiori/dist/illustrations/tnt/Avatar.js';
-import '@ui5/webcomponents-fiori/dist/illustrations/tnt/NoApplications.js';
 import '@ui5/webcomponents-fiori/dist/illustrations/tnt/Teams.js';
 import '@ui5/webcomponents-fiori/dist/illustrations/tnt/UnsuccessfulAuth.js';
 import '@ui5/webcomponents-icons/dist/call.js';
 import '@ui5/webcomponents-icons/dist/close-command-field.js';
 import '@ui5/webcomponents-icons/dist/decline.js';
-import '@ui5/webcomponents-icons/dist/edit.js';
 import '@ui5/webcomponents-icons/dist/email.js';
 import '@ui5/webcomponents-icons/dist/group.js';
 import '@ui5/webcomponents-icons/dist/inspect.js';

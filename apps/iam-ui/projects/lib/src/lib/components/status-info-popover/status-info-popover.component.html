@@ -1,5 +1,4 @@
 <ui5-tag
-  [attr.data-testid]="'status-info-tag'"
   [design]="tagDesign"
   [hideStateIcon]="true"
   [interactive]="true"
@@ -36,7 +35,6 @@
     <div class="popover-body-content" [innerHTML]="selectedItem.content"></div>
   } @else {
     <ui5-list
-      class="ui5-content-density-compact"
       (ui5ItemClick)="
         selectItem(
           statusInformation.items[$any($event).detail.item.dataset['idx']]
