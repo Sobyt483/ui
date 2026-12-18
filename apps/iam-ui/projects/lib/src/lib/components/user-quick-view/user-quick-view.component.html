@@ -23,7 +23,11 @@
     @let userObj = user();
     <div class="quick-view-card">
       <div class="avatar-row">
-        <ui5-avatar colorScheme="Accent6" size="S">
+        <ui5-avatar
+          colorScheme="Accent6"
+          size="S"
+          [initials]="getInitials(userObj)"
+        >
           @if (avatarImgUrl.value(); as url) {
             <img [alt]="getUserFullName()" [src]="url" />
           }

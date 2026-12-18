@@ -48,10 +48,10 @@
         <ui5-avatar
           colorScheme="Accent6"
           fallbackIcon="person-placeholder"
+          mode="Interactive"
           size="XS"
           [accessibleName]="getName(member)"
           [initials]="getInitials(member)"
-          [interactive]="true"
           (ui5Click)="navigateToUser(member.userId)"
         >
           @if (avatarUrls[member.userId]; as imageUrl) {
@@ -77,10 +77,10 @@
           <ui5-avatar
             colorScheme="Accent6"
             fallbackIcon="person-placeholder"
+            mode="Interactive"
             size="XS"
             [accessibleName]="getName(member)"
             [initials]="getInitials(member)"
-            [interactive]="true"
             (ui5Click)="showOverflowMember(member)"
           >
             @if (avatarUrls[member.userId]; as imageUrl) {

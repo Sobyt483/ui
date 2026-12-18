@@ -4,6 +4,7 @@ import {
   IamLuigiContextService,
   LuigiClient,
 } from '../../services';
+import { UserUtils } from '../../utils';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -61,6 +62,11 @@ export class UserQuickViewComponent {
   public getUserFullName(): string {
     const user = this.user();
     return `${user.firstName || ''} ${user.lastName || ''}`;
+  }
+
+  /** Initials shown by the avatar when the user has no image. */
+  public getInitials(user: User): string {
+    return UserUtils.getInitials(user);
   }
 
   public callUserViaTeams(email: string, withVideo = false): void {

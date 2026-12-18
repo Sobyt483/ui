@@ -51,7 +51,11 @@
         <div class="members-filter-group-search-term">
           <ui5-input
             #searchInput
-            aria-label="Search Field"
+            accessibleName="Search"
+            i18n-accessibleName="
+              search field accessible name|Accessible name of the search field
+              on the members page
+            "
             autofocus
             data-testid="app-iam-members-list-search-input"
             placeholder="Search"
@@ -198,7 +202,7 @@
             }
           </ui5-table-header-row>
 
-          @for (member of members(); track member.user?.userId) {
+          @for (member of members(); track member) {
             <ui5-table-row>
               <!-- Avatar column -->
               <ui5-table-cell>
@@ -330,7 +334,7 @@
                         tooltip="Remove member"
                         [attr.data-testid]="
                           'dxp-iam-member-list-user-' +
-                          member.user.userId +
+                          member.user?.userId +
                           '-remove-button'
                         "
                         (click)="openRemoveMemberDialog(member)"

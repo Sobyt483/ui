@@ -5,7 +5,8 @@
 }
 
 /* Same approach as portal-ui-lib search-list-dynamic-page: the content takes the title's
-   per-breakpoint inset, so the table lines up with the title and the header. */
+   per-breakpoint inset, so the table lines up with the title and the header.
+   Private UI5 variables, needed to match the previous (fd) page layout; recheck on UI5 upgrades. */
 ui5-dynamic-page {
   height: 100%;
 

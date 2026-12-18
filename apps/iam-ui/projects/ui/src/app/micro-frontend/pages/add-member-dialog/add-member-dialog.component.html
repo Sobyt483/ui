@@ -23,11 +23,11 @@
           type="Search"
           [value]="currentInput"
           [valueState]="hasError() ? 'Negative' : 'None'"
-          (input)="
+          (ui5Change)="onSuggestionAccepted($any($event).target)"
+          (ui5Input)="
             previewedSuggestionIdx = undefined;
             inputChange($any($event.target).value)
           "
-          (ui5Change)="onSuggestionAccepted($any($event).target)"
           (ui5SelectionChange)="onSuggestionPreview($any($event).detail.item)"
         >
           <ui5-icon name="search" slot="icon" />

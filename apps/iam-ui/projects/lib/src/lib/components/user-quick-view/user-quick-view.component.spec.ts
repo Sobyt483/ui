@@ -83,6 +83,14 @@ describe('UserQuickViewComponent', () => {
     });
   });
 
+  describe('getInitials', () => {
+    it('should provide the user initials for the avatar fallback', () => {
+      expect(
+        component.getInitials({ firstName: 'John', lastName: 'Doe' } as User),
+      ).toEqual('JD');
+    });
+  });
+
   describe('navigateToUserProfile', () => {
     it('should navigate to users profile', () => {
       // given
