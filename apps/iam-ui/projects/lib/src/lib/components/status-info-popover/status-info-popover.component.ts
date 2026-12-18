@@ -1,6 +1,11 @@
 import { StatusInfo, StatusItem } from '../../models';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
 import { Icon } from '@fundamental-ngx/ui5-webcomponents/icon';
 import { List } from '@fundamental-ngx/ui5-webcomponents/list';
@@ -27,42 +32,32 @@ import { Title } from '@fundamental-ngx/ui5-webcomponents/title';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusInfoPopoverComponent {
-  selectedItem: StatusItem | null = null;
-  protected statusInformation!: StatusInfo;
+  /** Status information shown in the tag and the popover. */
+  readonly statusInfo = input.required<StatusInfo>();
+
+  /**
+   * Item shown in the popover. With only one item in `statusInfo().items` it is selected
+   * right away; otherwise the popover starts with the item list.
+   */
+  readonly selectedItem = linkedSignal<StatusItem | null>(() => {
+    const { items } = this.statusInfo();
+    return items.length === 1 ? items[0] : null;
+  });
   protected popoverOpen = false;
   protected opener?: HTMLElement;
 
-  /**
-   * Sets the status information and determines the selected item.
-   * If there is only one item in `statusInformation.items`, it is automatically selected; otherwise, no item is selected.
-   *
-   * @param value - The status information containing a list of items.
-   */
-  @Input({ required: true })
-  set statusInfo(value: StatusInfo) {
-    this.statusInformation = value;
-    this.selectedItem =
-      this.statusInformation.items.length === 1
-        ? this.statusInformation.items[0]
-        : null;
-  }
-
   get tagDesign(): StatusItem['status'] {
-    return (
-      this.statusInformation.status ??
-      this.statusInformation.items[0]?.status ??
-      'Neutral'
-    );
+    const { status, items } = this.statusInfo();
+    return status ?? items[0]?.status ?? 'Neutral';
   }
 
   get glyph(): string {
-    return (
-      this.statusInformation.glyph || this.statusInformation.items[0]?.glyph
-    );
+    const { glyph, items } = this.statusInfo();
+    return glyph || items[0]?.glyph;
   }
 
   get label(): string {
-    const { label, items } = this.statusInformation;
+    const { label, items } = this.statusInfo();
     return label ? `${label} (${items.length})` : (items[0]?.header ?? '');
   }
 
@@ -77,10 +72,10 @@ export class StatusInfoPopoverComponent {
   }
 
   selectItem(item: StatusItem): void {
-    this.selectedItem = item;
+    this.selectedItem.set(item);
   }
 
   showItemList(): void {
-    this.selectedItem = null;
+    this.selectedItem.set(null);
   }
 }

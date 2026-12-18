@@ -17,9 +17,9 @@
   [opener]="opener"
   (ui5Close)="closePopover()"
 >
-  @if (selectedItem) {
+  @if (selectedItem(); as selectedItem) {
     <div class="popover-header" slot="header">
-      @if (statusInformation.items.length > 1) {
+      @if (statusInfo().items.length > 1) {
         <ui5-button
           design="Transparent"
           icon="navigation-left-arrow"
@@ -36,12 +36,10 @@
   } @else {
     <ui5-list
       (ui5ItemClick)="
-        selectItem(
-          statusInformation.items[$any($event).detail.item.dataset['idx']]
-        )
+        selectItem(statusInfo().items[$any($event).detail.item.dataset['idx']])
       "
     >
-      @for (item of statusInformation.items; track item.header) {
+      @for (item of statusInfo().items; track item.header) {
         <ui5-li-custom
           class="status-info-popover-list-item"
           [accessibleName]="item.header"

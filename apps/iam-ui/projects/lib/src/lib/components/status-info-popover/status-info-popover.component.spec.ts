@@ -40,7 +40,7 @@ describe('StatusInfoPopoverComponent', () => {
     componentRef.setInput('statusInfo', statusInfo);
     fixture.detectChanges();
 
-    expect(component.selectedItem).toEqual(statusInfo.items[0]);
+    expect(component.selectedItem()).toEqual(statusInfo.items[0]);
   });
 
   it.each([
@@ -63,7 +63,7 @@ describe('StatusInfoPopoverComponent', () => {
 
     component.selectItem(item);
 
-    expect(component.selectedItem).toEqual(item);
+    expect(component.selectedItem()).toEqual(item);
   });
 
   it('should toggle the popover from the clicked tag', () => {

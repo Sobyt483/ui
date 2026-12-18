@@ -2,10 +2,11 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  Input,
   OnInit,
   ViewEncapsulation,
+  effect,
   inject,
+  input,
 } from '@angular/core';
 import { Avatar } from '@fundamental-ngx/ui5-webcomponents/avatar';
 import { AvatarGroup } from '@fundamental-ngx/ui5-webcomponents/avatar-group';
@@ -62,15 +63,17 @@ export class MembersSidebarComponent implements OnInit {
   overflowMembers?: User[];
   popoverOpener?: HTMLElement;
   loading = true;
-  ctx?: NodeContext;
 
-  @Input()
-  LuigiClient!: LuigiClient;
+  readonly LuigiClient = input<LuigiClient>();
+  readonly context = input<NodeContext>();
 
-  @Input()
-  set context(context: NodeContext) {
-    this.ctx = context;
-    this.iamLuigiContextService.setContext(context);
+  constructor() {
+    effect(() => {
+      const context = this.context();
+      if (context) {
+        this.iamLuigiContextService.setContext(context);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -78,7 +81,7 @@ export class MembersSidebarComponent implements OnInit {
   }
 
   navigateToUser(userId: string): void {
-    this.LuigiClient.linkManager().navigate(`/users/${userId}/overview`);
+    this.LuigiClient()?.linkManager().navigate(`/users/${userId}/overview`);
   }
 
   getUsersOfEntity(): void {
@@ -161,7 +164,7 @@ export class MembersSidebarComponent implements OnInit {
   }
 
   private async loadAvatarImages(): Promise<void> {
-    const avatarImgUrl = this.ctx?.portalContext?.avatarImgUrl;
+    const avatarImgUrl = this.context()?.portalContext?.avatarImgUrl;
     const urls = await Promise.all(
       this.members.map((user) =>
         this.avatarProviderService.getAvatarImageUrl(user, avatarImgUrl),

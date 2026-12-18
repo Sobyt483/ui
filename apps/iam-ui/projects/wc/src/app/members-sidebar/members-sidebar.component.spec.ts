@@ -1,6 +1,6 @@
 import { MembersSidebarComponent } from './members-sidebar.component';
 import { ChangeDetectorRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   AvatarProviderService,
   DashboardSidebarItemComponent,
@@ -15,6 +15,7 @@ import { EMPTY, of } from 'rxjs';
 
 describe('MembersSidebarComponent', () => {
   let component: MembersSidebarComponent;
+  let fixture: ComponentFixture<MembersSidebarComponent>;
   let luigiContextService: IamLuigiContextService;
   let memberService: MemberService;
   let cdr: ChangeDetectorRef;
@@ -62,10 +63,9 @@ describe('MembersSidebarComponent', () => {
       })
       .compileComponents();
 
-    const fixture = TestBed.createComponent(MembersSidebarComponent);
+    fixture = TestBed.createComponent(MembersSidebarComponent);
     component = fixture.componentInstance;
-    component.LuigiClient =
-      luigiClient as unknown as MembersSidebarComponent['LuigiClient'];
+    fixture.componentRef.setInput('LuigiClient', luigiClient);
   });
 
   it('should get members on init', () => {
@@ -75,7 +75,7 @@ describe('MembersSidebarComponent', () => {
   });
 
   it('should navigate to user', () => {
-    const spy = vi.spyOn(component.LuigiClient.linkManager(), 'navigate');
+    const spy = vi.spyOn(luigiClient.linkManager(), 'navigate');
     component.navigateToUser('123');
     expect(spy).toHaveBeenCalledWith('/users/123/overview');
   });
@@ -102,9 +102,9 @@ describe('MembersSidebarComponent', () => {
     const user: User = { userId: 'foo', email: '' };
     memberService.users = vi.fn().mockReturnValue(of({ users: [{ user }] }));
     mockAvatarService.getAvatarImageUrl.mockResolvedValue('foo.png');
-    component.context = {
+    fixture.componentRef.setInput('context', {
       portalContext: { avatarImgUrl: '${userId}.png' },
-    } as unknown as NodeContext;
+    } as unknown as NodeContext);
 
     component.getUsersOfEntity();
 

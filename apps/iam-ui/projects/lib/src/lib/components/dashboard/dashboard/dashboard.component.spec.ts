@@ -35,7 +35,7 @@ describe('DashboardComponent', () => {
 
       // then
       expect(component.sidebarEnabled).toBeTruthy();
-      expect(component.layout).toEqual('TwoColumnsStartExpanded');
+      expect(component.layout()).toEqual('TwoColumnsStartExpanded');
       expect(component.sidebarTitle).toEqual('sidebar title');
     });
 
@@ -53,33 +53,33 @@ describe('DashboardComponent', () => {
 
       // then
       expect(component.sidebarEnabled).toBeFalsy();
-      expect(component.layout).toEqual('OneColumn');
+      expect(component.layout()).toEqual('OneColumn');
     });
   });
 
   describe('Handle layout', () => {
     it('should set layout to the provided value if the value is not TwoColumnsMidExpanded', function () {
       // given
-      component.layout = 'TwoColumnsStartExpanded';
+      component.layout.set('TwoColumnsStartExpanded');
       const layout = 'ThreeColumnsMidExpanded';
 
       // when
       component.layoutChange(layout);
 
       // then
-      expect(component.layout).toEqual(layout);
+      expect(component.layout()).toEqual(layout);
     });
 
     it('should set layout to OneColumn if the value is TwoColumnsMidExpanded', function () {
       // given
-      component.layout = 'ThreeColumnsMidExpanded';
+      component.layout.set('ThreeColumnsMidExpanded');
       const layout = 'TwoColumnsMidExpanded';
 
       // when
       component.layoutChange(layout);
 
       // then
-      expect(component.layout).toEqual('OneColumn');
+      expect(component.layout()).toEqual('OneColumn');
     });
 
     it('should set layout to TwoColumnsStartExpanded', function () {
@@ -87,7 +87,41 @@ describe('DashboardComponent', () => {
       component.closeSidebar();
 
       // then
-      expect(component.layout).toEqual('OneColumn');
+      expect(component.layout()).toEqual('OneColumn');
+    });
+  });
+
+  describe('onWidthChange', () => {
+    it('should close the sidebar when the dashboard shrinks to phone width', () => {
+      component.layout.set('TwoColumnsStartExpanded');
+
+      component.onWidthChange(1200);
+      expect(component.layout()).toEqual('TwoColumnsStartExpanded');
+
+      component.onWidthChange(599);
+      expect(component.layout()).toEqual('OneColumn');
+    });
+
+    it('should keep the sidebar opened again at phone width', () => {
+      component.onWidthChange(500);
+      component.layout.set('TwoColumnsStartExpanded');
+
+      component.onWidthChange(450);
+
+      expect(component.layout()).toEqual('TwoColumnsStartExpanded');
+    });
+
+    it('should start with the sidebar closed at phone width', () => {
+      luigiContextService.contextObservable = () =>
+        of({
+          context: { dashboard: { sidebar: { title: 'sidebar title' } } },
+        } as unknown as IContextMessage);
+      component.onWidthChange(500);
+
+      component.ngOnInit();
+
+      expect(component.sidebarEnabled).toBeTruthy();
+      expect(component.layout()).toEqual('OneColumn');
     });
   });
 });

@@ -14,6 +14,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -226,9 +227,18 @@ export class MembersPageComponent implements OnInit {
     return `${userName}${postFix}`;
   }
 
+  /**
+   * Role IDs per member for the combobox `[selectedValues]`. The arrays stay the same until
+   * the members change, so change detection doesn't write the saved roles back over a
+   * selection that is still being saved.
+   */
+  private readonly selectedRoleValues = computed(
+    () => new Map(this.members().map((m) => [m, m.roles.map((r) => r.id)])),
+  );
+
   /** Role IDs assigned to the member, for the combobox `[selectedValues]`. */
   getSelectedRoleValues(member: Member): string[] {
-    return member.roles.map((r) => r.id);
+    return this.selectedRoleValues().get(member) ?? [];
   }
 
   /**

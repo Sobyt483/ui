@@ -2,9 +2,8 @@ import { NodeWithLuigi } from '../dashboard-grid/models/node-with-luigi';
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
-  Input,
-  Output,
+  input,
+  output,
 } from '@angular/core';
 import {
   DynamicPage,
@@ -25,14 +24,12 @@ export class DashboardSidebarComponent {
   /**
    * Title that will be shown at the top of the sidebar
    */
-  @Input()
-  title!: string;
+  readonly title = input.required<string>();
 
   /**
    * Emits an event when the sidebar needs to be closed.
    */
-  @Output()
-  readonly closeSidebar = new EventEmitter<void>();
+  readonly closeSidebar = output<void>();
 
   close() {
     this.closeSidebar.emit();

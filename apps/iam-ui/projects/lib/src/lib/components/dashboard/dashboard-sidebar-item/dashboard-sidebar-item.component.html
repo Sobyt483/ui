@@ -5,10 +5,10 @@
     [tooltip]="collapsed ? 'Expand' : 'Collapse'"
     (click)="toggleCollapse()"
   />
-  {{ title }}
+  {{ title() }}
 </h4>
 <div [class.collapsed]="collapsed">
-  @if (!loading) {
+  @if (!loading()) {
     <div>
       <ng-content />
     </div>

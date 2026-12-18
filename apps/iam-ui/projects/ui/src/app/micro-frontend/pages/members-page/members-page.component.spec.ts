@@ -367,6 +367,20 @@ describe('MembersPageComponent', () => {
     });
   });
 
+  describe('getSelectedRoleValues', () => {
+    it('keeps the same role ids until the members change', () => {
+      component.members.set([mockMember]);
+      const roleIds = component.getSelectedRoleValues(mockMember);
+
+      expect(roleIds).toEqual(mockMember.roles.map((r) => r.id));
+      expect(component.getSelectedRoleValues(mockMember)).toBe(roleIds);
+
+      component.members.set([...component.members()]);
+
+      expect(component.getSelectedRoleValues(mockMember)).not.toBe(roleIds);
+    });
+  });
+
   describe('readMembers', () => {
     it('sets isLoading to false after load', () => {
       component.readMembers();

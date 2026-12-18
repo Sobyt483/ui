@@ -1,8 +1,8 @@
-<div class="dashboard">
+<div #dashboard class="dashboard">
   @if (sidebarEnabled) {
     <ui5-flexible-column-layout
       disableResizing
-      [layout]="layout"
+      [layout]="layout()"
       [layoutsConfiguration]="layoutsConfiguration"
       (ui5LayoutChange)="layoutChange($event.detail.layout)"
     >
@@ -21,38 +21,39 @@
   }
 
   <ng-template #dynamicPage>
+    @let pageHeader = header();
     <ui5-dynamic-page>
       <ui5-dynamic-page-title
         data-testid="app-page-header-title-text"
         slot="titleArea"
-        [class.header-hidden]="!header"
+        [class.header-hidden]="!pageHeader"
       >
-        @if (header) {
-          <ui5-title size="H3" slot="heading">{{ header.title }}</ui5-title>
+        @if (pageHeader) {
+          <ui5-title size="H3" slot="heading">{{ pageHeader.title }}</ui5-title>
           <ui5-title size="H3" slot="snappedHeading">
-            {{ header.title }}
+            {{ pageHeader.title }}
           </ui5-title>
-          @if (header.subtitle) {
-            <div slot="subheading">{{ header.subtitle }}</div>
-            <div slot="snappedSubheading">{{ header.subtitle }}</div>
+          @if (pageHeader.subtitle) {
+            <div slot="subheading">{{ pageHeader.subtitle }}</div>
+            <div slot="snappedSubheading">{{ pageHeader.subtitle }}</div>
           }
 
-          @if (header.keyInfo || header.statusInfo) {
+          @if (pageHeader.keyInfo || pageHeader.statusInfo) {
             <div class="title-content">
-              @if (header.keyInfo) {
+              @if (pageHeader.keyInfo) {
                 <ui5-tag
                   data-testid="app-page-header-key-info"
-                  [colorScheme]="header.keyInfo.color?.toString()"
-                  [design]="header.keyInfo.color ? 'Set2' : 'Neutral'"
-                  [title]="header.keyInfo.text"
+                  [colorScheme]="pageHeader.keyInfo.color?.toString()"
+                  [design]="pageHeader.keyInfo.color ? 'Set2' : 'Neutral'"
+                  [title]="pageHeader.keyInfo.text"
                 >
-                  {{ header.keyInfo.text }}
+                  {{ pageHeader.keyInfo.text }}
                 </ui5-tag>
               }
 
-              @if (header.statusInfo) {
+              @if (pageHeader.statusInfo) {
                 <app-status-info-popover
-                  [statusInfo]="header.statusInfo || { items: [] }"
+                  [statusInfo]="pageHeader.statusInfo || { items: [] }"
                   (click)="$event.stopPropagation()"
                 />
               }
@@ -83,7 +84,7 @@
         }
       </ui5-dynamic-page-title>
 
-      @if (header) {
+      @if (pageHeader) {
         <ui5-dynamic-page-header slot="headerArea">
           <ng-content />
         </ui5-dynamic-page-header>

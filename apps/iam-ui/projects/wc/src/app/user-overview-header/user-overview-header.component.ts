@@ -1,10 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  Input,
   OnInit,
   ViewEncapsulation,
+  effect,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { Button } from '@fundamental-ngx/ui5-webcomponents/button';
@@ -39,25 +40,30 @@ export class UserOverviewHeaderComponent implements OnInit {
     subtitle: '',
   };
 
-  ctx!: NodeContext;
+  readonly LuigiClient = input<LuigiClient>();
+  readonly context = input<NodeContext>();
 
-  @Input()
-  LuigiClient!: LuigiClient;
-
-  @Input()
-  set context(context: NodeContext) {
-    this.ctx = context;
-    this.luigiContextService.setContext(context);
+  constructor() {
+    effect(() => {
+      const context = this.context();
+      if (context) {
+        this.luigiContextService.setContext(context);
+      }
+    });
   }
 
   ngOnInit(): void {
-    this.memberService.user(this.ctx.userId).subscribe({
+    const userId = this.context()?.userId;
+    if (!userId) {
+      return;
+    }
+    this.memberService.user(userId).subscribe({
       next: (user) => {
         this.user.set(user);
       },
       error: () => {
         this.user.set({
-          userId: this.ctx.userId,
+          userId,
           email: 'test@test.com',
           firstName: 'First',
           lastName: 'Last',

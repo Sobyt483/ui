@@ -8,9 +8,13 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  Input,
+  ElementRef,
   OnInit,
+  afterRenderEffect,
   inject,
+  input,
+  signal,
+  viewChild,
 } from '@angular/core';
 import {
   DynamicPage,
@@ -26,6 +30,12 @@ import type FCLLayoutType from '@ui5/webcomponents-fiori/dist/types/FCLLayout.js
 
 /** Layout values of the UI5 FlexibleColumnLayout. */
 type FCLLayout = `${FCLLayoutType}`;
+
+/**
+ * Width (px) up to which the UI5 FlexibleColumnLayout shows only one column and ignores
+ * `layoutsConfiguration`; the two-column layouts then show only the sidebar.
+ */
+const FCL_PHONE_MAX_WIDTH = 599;
 
 @Component({
   selector: 'app-dashboard',
@@ -50,8 +60,11 @@ type FCLLayout = `${FCLLayoutType}`;
 })
 export class DashboardComponent implements OnInit {
   private luigiContextService = inject(IamLuigiContextService);
+  private readonly dashboardElement =
+    viewChild<ElementRef<HTMLElement>>('dashboard');
+  private phoneWidth = false;
 
-  layout: FCLLayout = 'OneColumn';
+  readonly layout = signal<FCLLayout>('OneColumn');
   sidebarEnabled = false;
   sidebarTitle = '';
   protected readonly layoutsConfiguration = dashboardLayoutsConfiguration;
@@ -59,14 +72,32 @@ export class DashboardComponent implements OnInit {
   /**
    * Header that will be shown at the top of the dashboard
    */
-  @Input() header!: Header;
+  readonly header = input<Header>();
+
+  constructor() {
+    afterRenderEffect((onCleanup) => {
+      const element = this.dashboardElement()?.nativeElement;
+      if (!element) {
+        return;
+      }
+      const observer = new ResizeObserver(([entry]) => {
+        this.onWidthChange(entry.contentRect.width);
+      });
+      observer.observe(element);
+      onCleanup(() => {
+        observer.disconnect();
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.luigiContextService.contextObservable().subscribe((context) => {
       const sidebar = context.context?.dashboard?.sidebar;
       if (sidebar && Object.keys(sidebar).length > 0) {
         this.sidebarEnabled = true;
-        this.layout = 'TwoColumnsStartExpanded';
+        this.layout.set(
+          this.phoneWidth ? 'OneColumn' : 'TwoColumnsStartExpanded',
+        );
         this.sidebarTitle = sidebar.title || '';
       }
     });
@@ -77,18 +108,27 @@ export class DashboardComponent implements OnInit {
    * collapses the sidebar to OneColumn.
    */
   layoutChange(layout: FCLLayout) {
-    if (layout === 'TwoColumnsMidExpanded') {
-      this.layout = 'OneColumn';
-    } else {
-      this.layout = layout;
-    }
+    this.layout.set(layout === 'TwoColumnsMidExpanded' ? 'OneColumn' : layout);
   }
 
   isLayoutFullscreen() {
-    return this.layout === 'OneColumn';
+    return this.layout() === 'OneColumn';
   }
 
   closeSidebar() {
-    this.layout = 'OneColumn';
+    this.layout.set('OneColumn');
+  }
+
+  /**
+   * At phone width the two-column layouts would hide the dashboard and its "Hide Info Panel"
+   * button behind the sidebar, so the sidebar closes when the dashboard opens at or shrinks
+   * to phone width. "Show Info Panel" still opens it, and its close button gets back.
+   */
+  onWidthChange(width: number): void {
+    const phoneWidth = width <= FCL_PHONE_MAX_WIDTH;
+    if (phoneWidth && !this.phoneWidth) {
+      this.closeSidebar();
+    }
+    this.phoneWidth = phoneWidth;
   }
 }
