@@ -1,4 +1,10 @@
-import { CardConfig, SectionConfig } from '@openmfp/ngx';
+import {
+  CardConfig,
+  DashboardLayout,
+  DashboardSavedPayload2x,
+  SectionConfig,
+  toDashboardLayout,
+} from '@openmfp/ngx';
 
 export interface DashboardConfigKeyParams {
   workspacePath: string;
@@ -8,8 +14,8 @@ export interface DashboardConfigKeyParams {
   seed?: string;
 }
 
-export interface DashboardConfigData {
-  cards: CardConfig[];
+export interface DashboardCatalog {
+  cardCatalog: CardConfig[];
   sections: SectionConfig[];
 }
 
@@ -19,20 +25,25 @@ export const calculateDashboardConfigKey = (
   `pm.workspace:${params.workspacePath}.resourceType:${params.entity}.resourceId:${params.resourceId}.user:${params.userId}` +
   (params.seed ? `.seed:${params.seed}` : '');
 
-export const writeConfig = (
+export const writeLayout = (
   params: DashboardConfigKeyParams,
-  config: DashboardConfigData,
+  layout: DashboardLayout,
 ): void => {
   localStorage.setItem(
     calculateDashboardConfigKey(params),
-    JSON.stringify(config),
+    JSON.stringify(layout),
   );
 };
 
-export const readConfig = (
+export const readLayout = (
   params: DashboardConfigKeyParams,
-): DashboardConfigData | null => {
+  current: DashboardCatalog,
+): DashboardLayout | null => {
   const raw = localStorage.getItem(calculateDashboardConfigKey(params));
   if (!raw) return null;
-  return JSON.parse(raw) as DashboardConfigData;
+  const stored = JSON.parse(raw) as DashboardLayout | DashboardSavedPayload2x;
+  if ('version' in stored) return stored;
+  const layout = toDashboardLayout(stored, current);
+  writeLayout(params, layout);
+  return layout;
 };

@@ -1,10 +1,11 @@
 import {
+  DashboardCatalog,
   DashboardConfigKeyParams,
   calculateDashboardConfigKey,
-  readConfig,
-  writeConfig,
+  readLayout,
+  writeLayout,
 } from './dashboard-config';
-import { CardConfig } from '@openmfp/ngx';
+import { DashboardLayout } from '@openmfp/ngx';
 
 const params: DashboardConfigKeyParams = {
   workspacePath: 'root:orgs:myorg',
@@ -48,37 +49,97 @@ describe('calculateDashboardConfigKey', () => {
   });
 });
 
-describe('writeConfig', () => {
+const layout: DashboardLayout = {
+  version: 1,
+  cards: [{ id: 'favorites', x: 0, y: 0, w: 6, h: 21 }],
+  removed: ['whats-new'],
+  removedSections: [],
+};
+
+const current: DashboardCatalog = {
+  cardCatalog: [
+    {
+      id: 'ras-card-0',
+      component: 'mfp-visited-service-card',
+      sectionId: 'ras',
+      shownByDefault: true,
+      addable: false,
+    },
+    {
+      id: 'favorites',
+      component: 'mfp-favorites',
+      shownByDefault: true,
+      addable: true,
+    },
+    {
+      id: 'whats-new',
+      component: 'mfp-whats-new',
+      shownByDefault: true,
+      addable: true,
+    },
+  ],
+  sections: [
+    { id: 'ras', title: 'Recently accessed services' },
+    { id: 'extra', title: 'Extra' },
+  ],
+};
+
+describe('writeLayout', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('stores serialized config under the calculated key', () => {
-    const config = { cards: [], sections: [] };
-    writeConfig(params, config);
-    expect(localStorage.getItem(expectedKey)).toBe(JSON.stringify(config));
+  it('stores the serialized layout under the calculated key', () => {
+    writeLayout(params, layout);
+    expect(localStorage.getItem(expectedKey)).toBe(JSON.stringify(layout));
   });
 
-  it('overwrites existing config', () => {
-    writeConfig(params, { cards: [], sections: [] });
-    const updated = { cards: [{ id: 'c1' } as CardConfig], sections: [] };
-    writeConfig(params, updated);
+  it('overwrites an existing layout', () => {
+    writeLayout(params, layout);
+    const updated = { ...layout, removed: [] };
+    writeLayout(params, updated);
     expect(localStorage.getItem(expectedKey)).toBe(JSON.stringify(updated));
   });
 });
 
-describe('readConfig', () => {
+describe('readLayout', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('returns parsed config when key exists', () => {
-    const config = { cards: [], sections: [] };
-    localStorage.setItem(expectedKey, JSON.stringify(config));
-    expect(readConfig(params)).toEqual(config);
+  it('returns the stored layout when it has a version', () => {
+    localStorage.setItem(expectedKey, JSON.stringify(layout));
+    expect(readLayout(params, current)).toEqual(layout);
   });
 
-  it('returns null when key does not exist', () => {
-    expect(readConfig(params)).toBeNull();
+  it('returns null when the key does not exist', () => {
+    expect(readLayout(params, current)).toBeNull();
+  });
+
+  it('converts a payload stored by a 2.x dashboard and writes the result back', () => {
+    localStorage.setItem(
+      expectedKey,
+      JSON.stringify({
+        cards: [
+          { id: 'ras-card-0', sectionId: 'ras', w: 4, h: 10 },
+          { id: 'favorites', x: 0, y: 0, w: 6, h: 21, label: 'Old label' },
+        ],
+        sections: [{ id: 'ras', title: 'Old title' }],
+      }),
+    );
+
+    const converted: DashboardLayout = {
+      version: 1,
+      cards: [
+        { id: 'ras-card-0' },
+        { id: 'favorites', x: 0, y: 0, w: 6, h: 21 },
+      ],
+      removed: ['whats-new'],
+      removedSections: ['extra'],
+    };
+    expect(readLayout(params, current)).toEqual(converted);
+    expect(JSON.parse(localStorage.getItem(expectedKey) ?? 'null')).toEqual(
+      converted,
+    );
   });
 });

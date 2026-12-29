@@ -1,4 +1,6 @@
 import {
+  DashboardConfigKeyParams,
+  calculateDashboardConfigKey,
   downloadFile,
   executeButtonAction,
   getFieldValue,
@@ -11,7 +13,7 @@ import {
 import { ErrorState } from '../../error/error-state.component';
 import { ResourceFormModal } from '../resource-form-modal/resource-form-modal.component';
 import { ResourceLogo } from '../resource-logo/resource-logo.component';
-import { AVAILABLE_CARDS, CARDS, SECTIONS } from './cards';
+import { CARD_CATALOG, SECTIONS } from './cards';
 import { DashboardConfigService } from './dashboard-config.service';
 import {
   KubeConfigTemplateProps,
@@ -42,6 +44,7 @@ import {
   CardConfig,
   Dashboard,
   DashboardConfig,
+  DashboardLayout,
   DeleteConfirmationDialog,
   DeleteResourceConfirmationConfig,
   EN_DEFAULTS,
@@ -338,41 +341,38 @@ export class DetailView {
     };
   });
 
-  sections = computed<SectionConfig[]>(() => {
-    const c = this.dashboardConfigService.read({
-      workspacePath: this.workspacePath(),
-      entity: this.resourceDefinition()?.entity,
-      resourceId: this.resourceId(),
-      userId: this.context().userId,
-      seed: this.isDemoEnabled() ? 'demo' : '',
-    });
-
-    return (
-      c?.sections ??
-      this.configuredList(this.dashboardDefinition().sections) ??
-      (this.isDemoEnabled() ? SECTIONS : [])
-    );
-  });
-  cards = computed<CardConfig[]>(() => {
-    const c = this.dashboardConfigService.read({
-      workspacePath: this.workspacePath(),
-      entity: this.resourceDefinition()?.entity,
-      resourceId: this.resourceId(),
-      userId: this.context().userId,
-      seed: this.isDemoEnabled() ? 'demo' : '',
-    });
-
-    return (
-      c?.cards ??
-      this.configuredList(this.dashboardDefinition().cards) ??
-      (this.isDemoEnabled() ? CARDS : [])
-    );
-  });
-  availableCards = computed<CardConfig[]>(
+  cardCatalog = computed<CardConfig[]>(
     () =>
-      this.configuredList(this.dashboardDefinition().availableCards) ??
-      (this.isDemoEnabled() ? AVAILABLE_CARDS : []),
+      this.configuredList(this.dashboardDefinition().cardCatalog) ??
+      (this.isDemoEnabled() ? CARD_CATALOG : []),
   );
+  sections = computed<SectionConfig[]>(
+    () =>
+      this.configuredList(this.dashboardDefinition().sections) ??
+      (this.isDemoEnabled() ? SECTIONS : []),
+  );
+  private savedLayoutKeyParams = computed<DashboardConfigKeyParams>(
+    () => ({
+      workspacePath: this.workspacePath(),
+      entity: this.resourceDefinition()?.entity,
+      resourceId: this.resourceId(),
+      userId: this.context().userId,
+      seed: this.isDemoEnabled() ? 'demo' : '',
+    }),
+    {
+      equal: (a, b) =>
+        calculateDashboardConfigKey(a) === calculateDashboardConfigKey(b),
+    },
+  );
+  savedLayout = computed<DashboardLayout | null>(() => {
+    const params = this.savedLayoutKeyParams();
+    return untracked(() =>
+      this.dashboardConfigService.read(params, {
+        cardCatalog: this.cardCatalog(),
+        sections: this.sections(),
+      }),
+    );
+  });
 
   onActionButtonClick({
     event,
@@ -965,19 +965,7 @@ export class DetailView {
     return error instanceof Error ? error.message : String(error);
   }
 
-  protected dashboardConfigurationChanged(config: {
-    cards: CardConfig[];
-    sections: SectionConfig[];
-  }) {
-    this.dashboardConfigService.write(
-      {
-        workspacePath: this.workspacePath(),
-        entity: this.resourceDefinition()?.entity,
-        resourceId: this.resourceId(),
-        userId: this.context().userId,
-        seed: this.isDemoEnabled() ? 'demo' : '',
-      },
-      config,
-    );
+  protected dashboardConfigurationChanged(layout: DashboardLayout) {
+    this.dashboardConfigService.write(this.savedLayoutKeyParams(), layout);
   }
 }

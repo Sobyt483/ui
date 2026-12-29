@@ -164,18 +164,20 @@ describe('ListViewComponent', () => {
     });
   });
 
-  describe('cards', () => {
-    it('should return a single resource-table-card config', () => {
-      const cards = component.cards();
+  describe('cardCatalog', () => {
+    it('should return a single resource-table-card config that is shown and cannot be removed', () => {
+      const cards = component.cardCatalog();
       expect(cards.length).toBe(1);
       expect(cards[0].id).toBe('pm-resource-table-card');
       expect(cards[0].component).toBe('pm-resource-table-card');
       expect(cards[0].w).toBe(12);
       expect(cards[0].h).toBe(50);
+      expect(cards[0].shownByDefault).toBe(true);
+      expect(cards[0].addable).toBe(false);
     });
 
     it('should pass LuigiClient and context as componentInputs', () => {
-      const cards = component.cards();
+      const cards = component.cardCatalog();
       expect(cards[0].componentInputs?.['LuigiClient']).toBeDefined();
       expect(cards[0].componentInputs?.['context']).toBeDefined();
     });
@@ -183,7 +185,7 @@ describe('ListViewComponent', () => {
     it('should pass a callback for read failures as componentInput', () => {
       const failure = { code: 404, retry: vi.fn() };
 
-      const readFailureChange = component.cards()[0].componentInputs?.[
+      const readFailureChange = component.cardCatalog()[0].componentInputs?.[
         'readFailureChange'
       ] as (failure: object) => void;
 
@@ -243,7 +245,7 @@ describe('ListViewComponent read failure', () => {
   const find = (selector: string) =>
     fixture.nativeElement.querySelector(selector);
   const reportReadFailure = (failure: object | null) => {
-    const readFailureChange = component.cards()[0].componentInputs?.[
+    const readFailureChange = component.cardCatalog()[0].componentInputs?.[
       'readFailureChange'
     ] as (failure: object | null) => void;
     readFailureChange(failure);

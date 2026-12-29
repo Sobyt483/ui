@@ -66,7 +66,7 @@ const RAS_CARD_TEMPLATES = [
   },
 ];
 
-export const AVAILABLE_CARDS: CardConfig[] = [
+const ADDABLE_CARDS: CardConfig[] = [
   {
     id: 'whats-new',
     label: "What's New",
@@ -74,6 +74,8 @@ export const AVAILABLE_CARDS: CardConfig[] = [
     w: 6,
     h: 57,
     component: 'mfp-whats-new',
+    shownByDefault: true,
+    addable: true,
   },
   {
     id: 'favorites',
@@ -86,6 +88,8 @@ export const AVAILABLE_CARDS: CardConfig[] = [
     minH: 10,
     maxH: 40,
     component: 'mfp-favorites',
+    shownByDefault: true,
+    addable: true,
   },
   {
     id: 'service-status',
@@ -94,10 +98,12 @@ export const AVAILABLE_CARDS: CardConfig[] = [
     w: 6,
     h: 30,
     component: 'mfp-service-status-card',
+    shownByDefault: true,
+    addable: true,
   },
 ];
 
-export const CARDS: CardConfig[] = [
+export const CARD_CATALOG: CardConfig[] = [
   ...RAS_CARD_TEMPLATES.map((t, i) => ({
     id: `ras-card-${i}`,
     w: 4,
@@ -106,6 +112,8 @@ export const CARDS: CardConfig[] = [
     type: 'angular' as const,
     component: 'mfp-visited-service-card',
     componentInputs: { ...t },
+    shownByDefault: true,
+    addable: false,
   })),
-  ...AVAILABLE_CARDS,
+  ...ADDABLE_CARDS,
 ];

@@ -61,7 +61,7 @@ export class ListView {
   );
 
   sections: SectionConfig[] = [{ id: 'accounts', editable: false }];
-  cards = computed<CardConfig[]>(() => [
+  cardCatalog = computed<CardConfig[]>(() => [
     {
       id: 'pm-resource-table-card',
       component: 'pm-resource-table-card',
@@ -74,10 +74,10 @@ export class ListView {
         context: this.context(),
         readFailureChange: this.onReadFailureChange,
       },
+      shownByDefault: true,
+      addable: false,
     },
   ]);
-
-  availableCards: CardConfig[] = [];
 
   customActions: ButtonSettings[] = [];
 
