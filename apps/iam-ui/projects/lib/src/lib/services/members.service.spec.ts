@@ -3,6 +3,7 @@ import {
   ASSIGN_ROLES_TO_USERS,
   KNOWN_USERS,
   ME,
+  MY_ROLES,
   REMOVE_ROLE,
   ROLES,
   USER,
@@ -127,6 +128,25 @@ describe('MemberService', () => {
     expect(result).toEqual([]);
     expect(mockApollo.query).toHaveBeenCalledWith({
       query: ROLES,
+      variables: {
+        context: {
+          group: 'core.platform-mesh.io',
+          kind: 'Account',
+          resource: { name: 'account1', namespace: 'test-ns' },
+          accountPath: 'root',
+        },
+      },
+      fetchPolicy: 'no-cache',
+    });
+  });
+
+  it('myRoles() should query the current user roles with context', async () => {
+    mockApollo.query.mockReturnValue(of({ data: { myRoles: [] } }));
+
+    const result = await firstValueFrom(service.myRoles());
+    expect(result).toEqual([]);
+    expect(mockApollo.query).toHaveBeenCalledWith({
+      query: MY_ROLES,
       variables: {
         context: {
           group: 'core.platform-mesh.io',

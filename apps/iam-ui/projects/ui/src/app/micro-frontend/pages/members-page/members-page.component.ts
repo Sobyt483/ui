@@ -148,7 +148,7 @@ export class MembersPageComponent implements OnInit {
   context!: NodeContext;
   currentUserId!: string;
   currentUser: Member | undefined;
-  currentUserIsOwner = false;
+  currentUserIsOwner = signal<boolean>(false);
 
   get totalPages(): number {
     return Math.max(1, Math.ceil(this.totalItems() / this.itemsPerPage));
@@ -199,6 +199,7 @@ export class MembersPageComponent implements OnInit {
       },
     });
 
+    this.readCurrentUserIsOwner();
     this.readMembers();
   }
 
@@ -275,9 +276,6 @@ export class MembersPageComponent implements OnInit {
           this.currentUser = (members.users || []).find(
             (m) => m.user.userId === this.currentUserId,
           );
-          this.currentUserIsOwner = !!this.currentUser?.roles.some(
-            (r) => r.id === 'owner',
-          );
         },
         error: (error: unknown) => {
           this.isLoading.set(false);
@@ -291,6 +289,22 @@ export class MembersPageComponent implements OnInit {
           }
         },
       });
+  }
+
+  /**
+   * Owner status comes from `myRoles`, which also includes roles inherited from
+   * parent resources and does not depend on the page, filter or sort. It is read
+   * once on load and again only after a change to the current user's own roles.
+   */
+  private readCurrentUserIsOwner(): void {
+    this.memberService.myRoles().subscribe({
+      next: (roles) => {
+        this.currentUserIsOwner.set(!!roles?.some((r) => r.id === 'owner'));
+      },
+      error: () => {
+        this.currentUserIsOwner.set(false);
+      },
+    });
   }
 
   openAddMembersDialog(): void {
@@ -347,6 +361,7 @@ export class MembersPageComponent implements OnInit {
         forkJoin(removals$).subscribe({
           next: () => {
             this.leaveSuccessNotification();
+            this.readCurrentUserIsOwner();
             this.readMembers();
           },
           error: (error: Error) => {
@@ -445,6 +460,9 @@ export class MembersPageComponent implements OnInit {
             .pipe(finalize(() => (this.lockView = false)))
             .subscribe({
               next: () => {
+                if (member.user.userId === this.currentUserId) {
+                  this.readCurrentUserIsOwner();
+                }
                 this.readMembers();
               },
               error: (error: Error) => {
@@ -468,6 +486,7 @@ export class MembersPageComponent implements OnInit {
           next: () => {
             if (member.user.userId === this.currentUserId) {
               this.luigiClient.clearFrameCache();
+              this.readCurrentUserIsOwner();
             }
             this.notificationService.openSuccessToast(
               SUCCESS_CHANGING_MEMBERS_ROLE,

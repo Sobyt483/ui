@@ -10,6 +10,16 @@ export const ROLES = gql`
   }
 `;
 
+export const MY_ROLES = gql`
+  query ($context: ResourceContext!) {
+    myRoles(context: $context) {
+      id
+      displayName
+      description
+    }
+  }
+`;
+
 export const USERS = gql`
   query users(
     $context: ResourceContext!

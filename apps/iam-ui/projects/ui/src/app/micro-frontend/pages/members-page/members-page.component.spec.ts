@@ -78,6 +78,7 @@ describe('MembersPageComponent', () => {
     memberService = {
       me: vi.fn().mockReturnValue(of(mockUser)),
       roles: vi.fn().mockReturnValue(of(mockRoles)),
+      myRoles: vi.fn().mockReturnValue(of([mockRoles[0], mockRoles[1]])),
       users: vi.fn().mockReturnValue(of(mockUserConnection)),
       removeRole: vi.fn().mockReturnValue(of({})),
       assignRolesToUser: vi.fn().mockReturnValue(of({})),
@@ -173,6 +174,42 @@ describe('MembersPageComponent', () => {
 
     it('sets currentUser', () => {
       expect(component.currentUser).toEqual(mockMember);
+    });
+
+    it('reads owner status from myRoles, independent of the member page', async () => {
+      memberService.myRoles.mockReturnValue(of([mockRoles[0]]));
+      memberService.users.mockReturnValue(
+        of({
+          ...mockUserConnection,
+          users: [{ user: { userId: 'other' }, roles: [mockRoles[1]] }],
+        } as unknown as UserConnection),
+      );
+
+      await component.ngOnInit();
+
+      expect(component.currentUser).toBeUndefined();
+      expect(component.currentUserIsOwner()).toBe(true);
+    });
+
+    it('reads owner status once, not on every readMembers call', async () => {
+      await component.ngOnInit();
+      memberService.myRoles.mockClear();
+      component.readMembers();
+      expect(memberService.myRoles).not.toHaveBeenCalled();
+    });
+
+    it('sets currentUserIsOwner to false when myRoles has no owner role', async () => {
+      memberService.myRoles.mockReturnValue(of([mockRoles[1]]));
+      await component.ngOnInit();
+      expect(component.currentUserIsOwner()).toBe(false);
+    });
+
+    it('sets currentUserIsOwner to false when myRoles fails', async () => {
+      memberService.myRoles.mockReturnValue(
+        throwError(() => new Error('unauthorized')),
+      );
+      await component.ngOnInit();
+      expect(component.currentUserIsOwner()).toBe(false);
     });
   });
 
@@ -365,8 +402,27 @@ describe('MembersPageComponent', () => {
         ERROR_CHANGING_MEMBERS_ROLE,
       );
     });
-  });
 
+    it('re-reads owner status after changing the current user roles', () => {
+      const singleRoleMember: Member = {
+        user: mockUser,
+        roles: [mockRoles[1]],
+      } as Member;
+      memberService.myRoles.mockClear();
+      component.saveMember([mockRoles[0], mockRoles[1]], singleRoleMember);
+      expect(memberService.myRoles).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not re-read owner status after changing another user roles', () => {
+      const otherMember: Member = {
+        user: { userId: 'other-user' } as User,
+        roles: [mockRoles[1]],
+      } as Member;
+      memberService.myRoles.mockClear();
+      component.saveMember([mockRoles[0], mockRoles[1]], otherMember);
+      expect(memberService.myRoles).not.toHaveBeenCalled();
+    });
+  });
   describe('getSelectedRoleValues', () => {
     it('keeps the same role ids until the members change', () => {
       component.members.set([mockMember]);

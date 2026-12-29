@@ -15,6 +15,7 @@ import {
   ASSIGN_ROLES_TO_USERS,
   KNOWN_USERS,
   ME,
+  MY_ROLES,
   REMOVE_ROLE,
   ROLES,
   USER,
@@ -134,6 +135,26 @@ export class MemberService {
       map((apolloResponse) => {
         return apolloResponse?.data?.roles;
       }),
+    );
+  }
+
+  /** The roles the current user holds for the entity, including inherited ones. */
+  myRoles(): Observable<Role[] | undefined> {
+    return combineLatest([
+      this.apolloClientService.apollo(),
+      this.luigiContextService.contextObservable(),
+    ]).pipe(
+      first(),
+      mergeMap(([apollo, ctx]) =>
+        apollo.query<{ myRoles: Role[] }>({
+          query: MY_ROLES,
+          variables: {
+            context: this.getResourceContext(ctx.context),
+          },
+          fetchPolicy: 'no-cache',
+        }),
+      ),
+      map((apolloResponse) => apolloResponse?.data?.myRoles),
     );
   }
 
