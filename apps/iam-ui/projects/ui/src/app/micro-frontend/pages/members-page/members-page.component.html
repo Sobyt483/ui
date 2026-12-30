@@ -190,7 +190,7 @@
               width="20rem"
               >Roles</ui5-table-header-cell
             >
-            @if (currentUser) {
+            @if (currentUser || currentUserIsOwner()) {
               <ui5-table-header-cell
                 horizontal-align="End"
                 i18n="
@@ -290,7 +290,7 @@
 
               <!-- Roles column -->
               <ui5-table-cell>
-                @if (currentUserIsOwner) {
+                @if (currentUserIsOwner()) {
                   <ui5-multi-combobox
                     [attr.data-testid]="
                       'app-iam-member-list-user-' +
@@ -323,10 +323,10 @@
               </ui5-table-cell>
 
               <!-- Actions column -->
-              @if (currentUser) {
+              @if (currentUser || currentUserIsOwner()) {
                 <ui5-table-cell horizontal-align="End">
                   @if (this.ownersCount() > 1) {
-                    @if (!isCurrentUser(member) && currentUserIsOwner) {
+                    @if (!isCurrentUser(member) && currentUserIsOwner()) {
                       <ui5-button
                         design="Transparent"
                         icon="sys-cancel"
