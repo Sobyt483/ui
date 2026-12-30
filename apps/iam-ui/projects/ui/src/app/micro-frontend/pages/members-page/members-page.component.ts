@@ -150,6 +150,9 @@ export class MembersPageComponent implements OnInit {
   currentUser: Member | undefined;
   currentUserIsOwner = signal<boolean>(false);
 
+  /** Whether the resource has at most one direct owner (counts direct owners only). */
+  private readonly atMostOneOwner = computed(() => this.ownersCount() <= 1);
+
   get totalPages(): number {
     return Math.max(1, Math.ceil(this.totalItems() / this.itemsPerPage));
   }
@@ -203,10 +206,6 @@ export class MembersPageComponent implements OnInit {
     this.readMembers();
   }
 
-  public isUserMember(member: Member) {
-    return member.roles.some((r) => r.id === 'member');
-  }
-
   navigateToUserProfile(userId: string): void {
     const searchItemLink = {
       displayName: userId,
@@ -220,6 +219,43 @@ export class MembersPageComponent implements OnInit {
 
   isCurrentUser(member: Member): boolean {
     return member.user && this.currentUserId === member.user.userId;
+  }
+
+  /** The only direct owner of the resource, whose owner role must not be removed. */
+  isLastOwner(member: Member): boolean {
+    return this.atMostOneOwner() && member.roles.some((r) => r.id === 'owner');
+  }
+
+  /**
+   * Whether the current user may remove another member. Removing a member deletes
+   * all of their direct roles, so removing the last direct owner would leave the
+   * resource without one; that row is not offered the Remove button. Only owners
+   * (direct or inherited) can remove members.
+   */
+  canRemove(member: Member): boolean {
+    return (
+      !this.isCurrentUser(member) &&
+      this.currentUserIsOwner() &&
+      !this.isLastOwner(member)
+    );
+  }
+
+  /**
+   * Whether the current user can leave through the Leave button. Leaving removes
+   * the user's direct role tuples; an owner only through a parent account keeps
+   * `owner from parent` afterwards, so leaving would not actually remove their
+   * access. Such a user (owner by `myRoles` but without a direct owner role on
+   * their own row) is not offered Leave. The last direct owner is also excluded.
+   */
+  canLeave(member: Member): boolean {
+    const hasDirectOwnerRole = member.roles.some((r) => r.id === 'owner');
+    const isInheritedOnlyOwner =
+      this.currentUserIsOwner() && !hasDirectOwnerRole;
+    return (
+      this.isCurrentUser(member) &&
+      !this.isLastOwner(member) &&
+      !isInheritedOnlyOwner
+    );
   }
 
   getUserNameOrId(member: Member): string {
