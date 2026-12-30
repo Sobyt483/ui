@@ -42,13 +42,13 @@
   </pm-error-state>
 } @else {
   <mfp-dashboard
-    [availableCards]="availableCards()"
-    [cards]="cards()"
+    [cardCatalog]="cardCatalog()"
     [config]="dashboardConfig()"
     [customActions]="customActions()"
     [i18n]="i18n()"
     [loading]="viewState() === 'loading'"
     [loadingDelay]="0"
+    [savedLayout]="savedLayout()"
     [sections]="sections()"
     (actionButtonClick)="onActionButtonClick($event)"
     (saved)="dashboardConfigurationChanged($event)"

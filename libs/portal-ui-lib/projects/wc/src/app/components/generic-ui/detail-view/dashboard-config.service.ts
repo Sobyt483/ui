@@ -1,18 +1,22 @@
 import {
-  DashboardConfigData,
+  DashboardCatalog,
   DashboardConfigKeyParams,
-  readConfig,
-  writeConfig,
+  readLayout,
+  writeLayout,
 } from '../../../utils';
 import { Injectable } from '@angular/core';
+import { DashboardLayout } from '@openmfp/ngx';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardConfigService {
-  read(params: DashboardConfigKeyParams): DashboardConfigData | null {
-    return readConfig(params);
+  read(
+    params: DashboardConfigKeyParams,
+    current: DashboardCatalog,
+  ): DashboardLayout | null {
+    return readLayout(params, current);
   }
 
-  write(params: DashboardConfigKeyParams, config: DashboardConfigData): void {
-    writeConfig(params, config);
+  write(params: DashboardConfigKeyParams, layout: DashboardLayout): void {
+    writeLayout(params, layout);
   }
 }

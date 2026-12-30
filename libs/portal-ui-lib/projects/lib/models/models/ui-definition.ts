@@ -67,8 +67,7 @@ export interface DashboardCardAction extends DashboardAction {
 export interface DashboardDefinition {
   config?: DashboardConfig;
   sections?: SectionConfig[];
-  cards?: CardConfig[];
-  availableCards?: CardConfig[];
+  cardCatalog?: CardConfig[];
   customActions?: DashboardAction[];
 }
 

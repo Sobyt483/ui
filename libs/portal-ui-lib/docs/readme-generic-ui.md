@@ -312,13 +312,12 @@ For example, a namespace-local SimpleCluster reference uses `"resourceProperty":
 
 `generic-detail-view` renders its content with `<mfp-dashboard>` from `@openmfp/ngx`. `detailView.dashboard` sets the inputs of the same name; their properties are described in the [Dashboard documentation of `@openmfp/ngx`](https://github.com/openmfp/webcomponents/blob/main/docs/dashboard.md).
 
-| `dashboard` key  | Type                | Meaning                                                                                                                                                                                                                  |
-| ---------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `config`         | `DashboardConfig`   | Dashboard settings such as `editable`, `editButtonFirst` or `buttonsSettings`. See [detailView.dashboard.config](#detailviewdashboardconfig-title-description-background-image-and-edit-mode-of-the-generic-detail-view) |
-| `sections`       | `SectionConfig[]`   | Sections of the dashboard                                                                                                                                                                                                |
-| `cards`          | `CardConfig[]`      | Cards shown while the user has not saved a layout. See [cards and sections](#detailviewdashboard-cards-and-sections-saved-layout-configuration-or-demo-cards)                                                            |
-| `availableCards` | `CardConfig[]`      | Cards the user can add in edit mode                                                                                                                                                                                      |
-| `customActions`  | `DashboardAction[]` | Header buttons. See [detailView.dashboard.customActions](#detailviewdashboardcustomactions-header-buttons-of-the-generic-detail-view)                                                                                    |
+| `dashboard` key | Type                | Meaning                                                                                                                                                                                                                  |
+| --------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `config`        | `DashboardConfig`   | Dashboard settings such as `editable`, `editButtonFirst` or `buttonsSettings`. See [detailView.dashboard.config](#detailviewdashboardconfig-title-description-background-image-and-edit-mode-of-the-generic-detail-view) |
+| `sections`      | `SectionConfig[]`   | Sections of the dashboard                                                                                                                                                                                                |
+| `cardCatalog`   | `CardConfig[]`      | Every card the dashboard can show, with `shownByDefault` and `addable` on each. See [card catalog and saved layout](#detailviewdashboardcardcatalog-card-catalog-saved-layout-and-demo-cards)                            |
+| `customActions` | `DashboardAction[]` | Header buttons. See [detailView.dashboard.customActions](#detailviewdashboardcustomactions-header-buttons-of-the-generic-detail-view)                                                                                    |
 
 #### detailView.dashboard.config: title, description, background image and edit mode of the generic detail view
 
@@ -331,15 +330,22 @@ For example, a namespace-local SimpleCluster reference uses `"resourceProperty":
 
 The other keys of `config` are passed to the dashboard as they are.
 
-#### detailView.dashboard cards and sections: saved layout, configuration or demo cards
+#### detailView.dashboard.cardCatalog: card catalog, saved layout and demo cards
 
-`generic-detail-view` takes its cards and sections from the first source that has them:
+`detailView.dashboard.cardCatalog` lists every card the dashboard can show. Every entry needs two flags:
 
-1. The layout the user saved in edit mode. It is stored in the browser per user and resource, and replaces the configured cards and sections as a whole.
-2. `detailView.dashboard.cards` and `detailView.dashboard.sections`.
-3. The demo cards, when the `neoNephosDemo` feature toggle is on.
+- `shownByDefault`: the card is shown until the user removes it.
+- `addable`: the card is offered in the Edit Cards dialog. A card with `shownByDefault: true` and `addable: false` is always shown and cannot be removed.
 
-`detailView.dashboard.availableCards` is used when it is set; otherwise the demo mode offers the demo cards.
+`generic-detail-view` takes the catalog from `detailView.dashboard.cardCatalog` and the sections from `detailView.dashboard.sections`. Each of the two that is not set falls back to the demo cards or demo sections when the `neoNephosDemo` feature toggle is on, and to an empty list otherwise. An empty list counts as set.
+
+When the user saves in edit mode, the layout is stored in the browser per workspace, resource and user. It holds only card ids, positions and the cards and sections the user removed, so it is combined with the current catalog every time the view opens:
+
+- The content of every card (component, inputs, label) always comes from the catalog.
+- A card added to the catalog later with `shownByDefault: true` also appears for users who saved before, unless they removed it.
+- A card deleted from the catalog is no longer shown, and the next save leaves it out.
+
+A layout stored by an earlier version (`cards` and `sections` with the full card content) is converted to the new format the first time the view reads it, and stored again under the same key. The rules for combining layout and catalog are described in [Card catalog and saved layout](https://github.com/openmfp/webcomponents/blob/main/docs/dashboard.md#card-catalog-and-saved-layout).
 
 #### detailView.dashboard.customActions: header buttons of the generic detail view
 
@@ -388,17 +394,18 @@ The `generic-detail-view` node below has a section with one card and two header 
                   "dashboard": {
                     "config": { "editable": true },
                     "sections": [{ "id": "overview", "title": "Overview" }],
-                    "cards": [
+                    "cardCatalog": [
                       {
                         "id": "news",
                         "label": "What's new",
                         "sectionId": "overview",
                         "w": 6,
                         "type": "angular",
-                        "component": "mfp-whats-new"
+                        "component": "mfp-whats-new",
+                        "shownByDefault": true,
+                        "addable": true
                       }
                     ],
-                    "availableCards": [],
                     "customActions": [
                       {
                         "action": "openInModal",

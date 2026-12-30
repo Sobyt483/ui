@@ -1,5 +1,5 @@
 import { ResourceFormModal } from '../resource-form-modal/resource-form-modal.component';
-import { AVAILABLE_CARDS, CARDS, SECTIONS } from './cards';
+import { CARD_CATALOG, SECTIONS } from './cards';
 import { DetailView } from './detail-view.component';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -2530,11 +2530,18 @@ describe('DetailViewComponent', () => {
   });
 
   describe('dashboardConfigurationChanged', () => {
-    it('should write config to localStorage', () => {
-      const writeConfigSpy = vi.spyOn(localStorage, 'setItem');
-      const config = { cards: [], sections: [] };
-      component['dashboardConfigurationChanged'](config);
-      expect(writeConfigSpy).toHaveBeenCalled();
+    it('stores the saved layout under the key of the user and resource', () => {
+      const key =
+        'pm.workspace:https://example.com.resourceType:Cluster.resourceId:cluster-1.user:undefined';
+      const layout = {
+        version: 1 as const,
+        cards: [{ id: 'favorites', x: 0, y: 0, w: 6, h: 21 }],
+        removed: [],
+        removedSections: [],
+      };
+      component['dashboardConfigurationChanged'](layout);
+      expect(JSON.parse(localStorage.getItem(key) ?? 'null')).toEqual(layout);
+      localStorage.removeItem(key);
     });
   });
 
@@ -2581,44 +2588,42 @@ describe('DetailViewComponent', () => {
       expect(newComponent.defaultTitle()).toBe('');
     });
 
-    it('should read saved sections from localStorage via sections computed', () => {
-      const savedConfig = {
-        cards: [
-          { id: 'card-1', component: 'pm-card', type: 'angular', w: 6, h: 10 },
-        ],
-        sections: [{ id: 'section-1', label: 'Section 1', cards: [] }],
+    it('reads the saved layout from localStorage', () => {
+      const key =
+        'pm.workspace:https://example.com.resourceType:Cluster.resourceId:cluster-1.user:undefined';
+      const layout = {
+        version: 1,
+        cards: [{ id: 'card-1', x: 0, y: 0, w: 6, h: 10 }],
+        removed: [],
+        removedSections: ['section-1'],
       };
-      localStorage.setItem(
-        `pm.workspace:https://example.com.resourceType:Cluster.resourceId:cluster-1.user:undefined`,
-        JSON.stringify(savedConfig),
-      );
+      localStorage.setItem(key, JSON.stringify(layout));
 
-      expect(component.sections().length).toBe(1);
-      expect(component.sections()[0].id).toBe('section-1');
+      expect(component.savedLayout()).toEqual(layout);
 
-      localStorage.removeItem(
-        `pm.workspace:https://example.com.resourceType:Cluster.resourceId:cluster-1.user:undefined`,
-      );
+      localStorage.removeItem(key);
     });
 
-    it('should read saved cards from localStorage via cards computed', () => {
-      const savedConfig = {
-        cards: [
-          { id: 'card-1', component: 'pm-card', type: 'angular', w: 6, h: 10 },
-        ],
-        sections: [],
-      };
+    it('keeps the saved layout when the context changes but its storage key does not', () => {
+      const key =
+        'pm.workspace:https://example.com.resourceType:Cluster.resourceId:cluster-1.user:undefined';
       localStorage.setItem(
-        `pm.workspace:https://example.com.resourceType:Cluster.resourceId:cluster-1.user:undefined`,
-        JSON.stringify(savedConfig),
+        key,
+        JSON.stringify({
+          version: 1,
+          cards: [],
+          removed: [],
+          removedSections: [],
+        }),
       );
+      const savedLayout = component.savedLayout();
+      const context =
+        component.context as unknown as WritableSignal<ResourceNodeContext>;
 
-      expect(component.cards().length).toBe(1);
-      expect(component.cards()[0].id).toBe('card-1');
+      context.set({ ...context(), token: 'refreshed' });
 
-      localStorage.removeItem(
-        `pm.workspace:https://example.com.resourceType:Cluster.resourceId:cluster-1.user:undefined`,
-      );
+      expect(component.savedLayout()).toBe(savedLayout);
+      localStorage.removeItem(key);
     });
   });
   describe('Luigi page dirty status', () => {
@@ -2704,8 +2709,15 @@ describe('DetailViewComponent', () => {
       component: 'mfp-data-fetch-list-card',
       type: 'angular' as const,
       sectionId: 'overview',
+      shownByDefault: true,
+      addable: false,
     };
-    const availableCard = { id: 'extra', component: 'pm-extra-card' };
+    const addableCard = {
+      id: 'extra',
+      component: 'pm-extra-card',
+      shownByDefault: true,
+      addable: true,
+    };
     let openAsModal: Mock;
     let navigate: Mock;
     let showAlert: Mock;
@@ -2777,37 +2789,66 @@ describe('DetailViewComponent', () => {
       localStorage.removeItem(savedLayoutKey);
     });
 
-    it('takes sections, cards and available cards from the configuration', () => {
+    it('takes the sections and the card catalog from the configuration', () => {
       const view = createView({
         dashboard: {
           sections: [configuredSection],
-          cards: [configuredCard],
-          availableCards: [availableCard],
+          cardCatalog: [configuredCard, addableCard],
         },
       });
 
       expect(view.sections()).toEqual([configuredSection]);
-      expect(view.cards()).toEqual([configuredCard]);
-      expect(view.availableCards()).toEqual([availableCard]);
+      expect(view.cardCatalog()).toEqual([configuredCard, addableCard]);
+      expect(view.savedLayout()).toBeNull();
     });
 
-    it('prefers the saved layout over the configuration', () => {
+    it('passes the saved layout next to the configured catalog and sections', () => {
+      const layout = {
+        version: 1,
+        cards: [{ id: 'components' }],
+        removed: ['extra'],
+        removedSections: [],
+      };
+      localStorage.setItem(savedLayoutKey, JSON.stringify(layout));
+
+      const view = createView({
+        dashboard: {
+          sections: [configuredSection],
+          cardCatalog: [configuredCard, addableCard],
+        },
+      });
+
+      expect(view.savedLayout()).toEqual(layout);
+      expect(view.cardCatalog()).toEqual([configuredCard, addableCard]);
+      expect(view.sections()).toEqual([configuredSection]);
+    });
+
+    it('converts a layout saved by the 2.x dashboard against the configured catalog', () => {
       localStorage.setItem(
         savedLayoutKey,
         JSON.stringify({
-          cards: [{ id: 'saved', component: 'pm-saved-card' }],
-          sections: [{ id: 'saved-section' }],
+          cards: [{ id: 'components', sectionId: 'overview', label: 'Old' }],
+          sections: [{ id: 'overview', title: 'Old title' }],
         }),
       );
 
       const view = createView({
-        dashboard: { sections: [configuredSection], cards: [configuredCard] },
+        dashboard: {
+          sections: [configuredSection],
+          cardCatalog: [configuredCard, addableCard],
+        },
       });
 
-      expect(view.cards().map((card) => card.id)).toEqual(['saved']);
-      expect(view.sections().map((section) => section.id)).toEqual([
-        'saved-section',
-      ]);
+      const converted = {
+        version: 1,
+        cards: [{ id: 'components' }],
+        removed: ['extra'],
+        removedSections: [],
+      };
+      expect(view.savedLayout()).toEqual(converted);
+      expect(
+        JSON.parse(localStorage.getItem(savedLayoutKey) ?? 'null'),
+      ).toEqual(converted);
     });
 
     it('prefers the configuration over the demo defaults', () => {
@@ -2815,40 +2856,37 @@ describe('DetailViewComponent', () => {
         {
           dashboard: {
             sections: [configuredSection],
-            cards: [configuredCard],
-            availableCards: [availableCard],
+            cardCatalog: [configuredCard, addableCard],
           },
         },
         { demo: true },
       );
 
       expect(view.sections()).toEqual([configuredSection]);
-      expect(view.cards()).toEqual([configuredCard]);
-      expect(view.availableCards()).toEqual([availableCard]);
+      expect(view.cardCatalog()).toEqual([configuredCard, addableCard]);
     });
 
     it('falls back to the demo defaults without a configuration', () => {
       const view = createView({}, { demo: true });
 
       expect(view.sections()).toEqual(SECTIONS);
-      expect(view.cards()).toEqual(CARDS);
-      expect(view.availableCards()).toEqual(AVAILABLE_CARDS);
+      expect(view.cardCatalog()).toEqual(CARD_CATALOG);
     });
 
-    it('ignores a dashboard, config or card list that is not of the expected shape', () => {
+    it('ignores a dashboard, config or card catalog that is not of the expected shape', () => {
       const view = createView({
         dashboard: {
           config: [] as unknown as DashboardDefinition['config'],
-          cards: {} as unknown as DashboardDefinition['cards'],
+          cardCatalog: {} as unknown as DashboardDefinition['cardCatalog'],
         },
       });
       const viewWithoutDashboard = createView({
         dashboard: 'cards' as unknown as DashboardDefinition,
       });
 
-      expect(view.cards()).toEqual([]);
+      expect(view.cardCatalog()).toEqual([]);
       expect(view.dashboardConfig().editable).toBe(false);
-      expect(viewWithoutDashboard.cards()).toEqual([]);
+      expect(viewWithoutDashboard.cardCatalog()).toEqual([]);
     });
 
     it('merges the configured config with the settings of the view', () => {
