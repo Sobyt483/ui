@@ -150,9 +150,6 @@ export class MembersPageComponent implements OnInit {
   currentUser: Member | undefined;
   currentUserIsOwner = signal<boolean>(false);
 
-  /** Whether the resource has at most one direct owner (counts direct owners only). */
-  private readonly atMostOneOwner = computed(() => this.ownersCount() <= 1);
-
   get totalPages(): number {
     return Math.max(1, Math.ceil(this.totalItems() / this.itemsPerPage));
   }
@@ -223,7 +220,9 @@ export class MembersPageComponent implements OnInit {
 
   /** The only direct owner of the resource, whose owner role must not be removed. */
   isLastOwner(member: Member): boolean {
-    return this.atMostOneOwner() && member.roles.some((r) => r.id === 'owner');
+    return (
+      this.ownersCount() <= 1 && member.roles.some((r) => r.id === 'owner')
+    );
   }
 
   /**
